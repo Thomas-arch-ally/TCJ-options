@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCJ Options Trading Simulator Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F7F6F0;--fg:#1A1A1A;--card:#FFFFFF;--primary:#2D4A3E;--primary-fg:#F7F6F0;--secondary:#EAE7DD;--accent:#D9984A;--muted:#E5E3D8;--muted-fg:#6B6A61;--border:#D8D6CC;--profit:#5B7553;--loss:#C05A41;--purple:#8B5CF6;--blue:#3B82F6;--am-green:#16A34A;--eu-red:#DC2626}
+html{overflow-y:scroll;scrollbar-gutter:stable}
+body{font-family:'Work Sans',sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;overflow-x:hidden;max-width:100vw}
+.font-h{font-family:'Cormorant Garamond',Georgia,serif}
+.font-m{font-family:'IBM Plex Mono',monospace}
+::selection{background:var(--primary);color:var(--primary-fg)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+input[type=range]{-webkit-appearance:none;height:6px;background:var(--muted);border-radius:3px;outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:2px;background:var(--primary);cursor:pointer;border:2px solid var(--bg)}
+button{cursor:pointer;font-family:'Work Sans',sans-serif}
+select{font-family:'Work Sans',sans-serif}
+#login-page{min-height:100vh;display:flex;background:var(--bg)}
+.login-left{display:none;width:50%;background:var(--primary);flex-direction:column;justify-content:center;padding:4rem;position:relative;overflow:hidden}
+.login-left .circle{position:absolute;border:1px solid rgba(217,152,74,0.3);border-radius:50%}
+.login-right{flex:1;display:flex;padding:2rem;overflow-y:auto}
+.auth-box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);padding:2rem;border-radius:4px}
+.auth-tab{flex:1;padding:0.75rem;font-size:0.875rem;font-weight:600;border:none;background:none;border-bottom:2px solid transparent;color:var(--muted-fg);transition:all 0.2s}
+.auth-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.auth-input{width:100%;padding:0.75rem 1rem;background:var(--secondary);border:1px solid var(--border);color:var(--fg);font-size:0.875rem;border-radius:2px;outline:none;font-family:'Work Sans',sans-serif}
+.auth-input:focus{box-shadow:0 0 0 2px var(--primary)}
+.auth-btn{width:100%;padding:0.75rem;background:var(--primary);color:var(--primary-fg);border:none;font-weight:600;font-size:0.875rem;border-radius:2px;transition:background 0.2s}
+.auth-btn:hover{background:#3a5f50}
+.auth-error{color:var(--loss);background:rgba(192,90,65,0.1);border:1px solid rgba(192,90,65,0.2);padding:0.5rem 1rem;font-size:0.75rem;border-radius:2px;display:none}
+nav{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:3.5rem}
+.nav-logo{display:flex;align-items:center;gap:0.75rem}
+.nav-logo-box{width:2rem;height:2rem;background:var(--primary);display:flex;align-items:center;justify-content:center;border-radius:2px}
+.nav-logo-box span{color:var(--primary-fg);font-family:'IBM Plex Mono';font-size:0.625rem;font-weight:700}
+.nav-logo-text{font-family:'Cormorant Garamond';font-size:1.125rem;font-weight:700}
+.nav-btns{display:flex;align-items:center;gap:0.25rem}
+.nav-btn{padding:0.5rem 0.75rem;font-size:0.75rem;font-weight:600;border:1px solid transparent;background:none;color:var(--muted-fg);border-radius:2px;transition:all 0.2s}
+.nav-btn.active{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.nav-btn.edu{color:var(--accent)}
+.nav-btn.edu.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-sep{width:1px;height:1.5rem;background:var(--border);margin:0 0.25rem}
+.nav-user{font-size:0.75rem;color:var(--muted-fg);display:flex;align-items:center;gap:0.5rem}
+.nav-user button{background:none;border:none;color:var(--muted-fg);font-size:0.75rem;padding:0.25rem}
+.nav-user button:hover{color:var(--loss)}
+.step-bar{max-width:1400px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;gap:0;margin-top:-1px}
+.step-item{font-family:'IBM Plex Mono';font-size:0.625rem;padding:0.375rem 0.75rem;border-bottom:2px solid transparent;color:var(--border);cursor:pointer;transition:all 0.2s}
+.step-item.done{color:var(--primary);border-bottom-color:var(--primary)}
+.step-line{width:2rem;height:1px;background:var(--border)}
+.step-line.done{background:var(--primary)}
+.main{max-width:1400px;margin:0 auto;padding:1.5rem 1rem}
+.view{display:none;overflow-x:hidden}
+.view.active{display:block;overflow-x:hidden}
+.card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1.25rem}
+.card-header{margin-bottom:1rem}
+.card-title{font-family:'Cormorant Garamond';font-size:1.875rem;font-weight:700;letter-spacing:-0.02em}
+.card-sub{color:var(--muted-fg);font-size:0.875rem;margin-top:0.25rem}
+.grid{display:grid;gap:1.5rem}
+.grid>*{min-width:0}
+.grid-13{grid-template-columns:1fr 2fr}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+.tag{display:inline-block;padding:0.25rem 0.75rem;font-size:0.625rem;font-family:'IBM Plex Mono';font-weight:600;border-radius:2px}
+.tag-bull{background:rgba(91,117,83,0.1);color:var(--profit)}
+.tag-bear{background:rgba(192,90,65,0.1);color:var(--loss)}
+.tag-vol{background:rgba(217,152,74,0.1);color:var(--accent)}
+.btn{padding:0.5rem 1rem;font-size:0.75rem;font-weight:600;border:1px solid var(--border);background:var(--bg);color:var(--muted-fg);border-radius:2px;transition:all 0.2s}
+.btn:hover{background:var(--muted)}
+.btn.active{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{background:#c4873f}
+.btn-sm{padding:0.375rem 0.75rem;font-size:0.6875rem}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--muted);font-size:0.75rem}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:var(--muted-fg)}
+.stat-val{font-family:'IBM Plex Mono';font-weight:600}
+.metric{border:1px solid var(--muted);padding:0.75rem;border-radius:2px}
+.metric-label{font-size:0.5625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);margin-bottom:0.25rem}
+.metric-val{font-family:'IBM Plex Mono';font-size:0.75rem;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:0.6875rem}
+.tbl th{padding:0.5rem;text-align:left;font-family:'IBM Plex Mono';color:var(--muted-fg);font-weight:500;text-transform:uppercase;letter-spacing:0.1em;background:var(--bg);position:sticky;top:0}
+.tbl td{padding:0.5rem;font-family:'IBM Plex Mono';border-top:1px solid var(--muted)}
+.tbl tr:hover td{background:var(--bg)}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1.25rem}
+canvas{width:100%;display:block}
+.sc-bar{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.75rem;border-radius:0 2px 2px 0;margin-bottom:0.125rem}
+.sc-bar.pos{border-left:2px solid var(--profit);background:rgba(91,117,83,0.05)}
+.sc-bar.neg{border-left:2px solid var(--loss);background:rgba(192,90,65,0.05)}
+.info-box{background:var(--bg);border:1px solid var(--muted);padding:0.75rem;border-radius:2px;font-size:0.75rem;color:var(--muted-fg)}
+.greek-card{border:1px solid var(--muted);border-radius:2px;overflow:hidden}
+.greek-header{display:flex;align-items:center;justify-content:space-between;padding:0.75rem;cursor:pointer;transition:background 0.15s}
+.greek-header:hover{background:var(--bg)}
+.greek-detail{padding:0 0.75rem 0.75rem;font-size:0.75rem;color:var(--muted-fg);border-top:1px solid var(--muted);display:none}
+.greek-detail.open{display:block;padding-top:0.5rem}
+.strat-btn{text-align:left;padding:0.75rem;border:1px solid var(--muted);background:var(--bg);border-radius:2px;transition:all 0.15s;width:100%}
+.strat-btn:hover{background:var(--secondary)}
+.strat-btn.active{background:rgba(45,74,62,0.1);border-color:var(--primary)}
+.dir-btn{flex:1;padding:0.5rem;font-size:0.6875rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:0.25rem;border:1px solid var(--border);background:var(--bg);border-radius:2px;transition:all 0.15s}
+.quiz-opt{text-align:left;padding:0.375rem 0.625rem;font-size:0.6875rem;border:1px solid var(--muted);background:var(--bg);border-radius:2px;display:flex;align-items:center;gap:0.375rem;transition:all 0.15s;width:100%}
+.quiz-opt:not(.answered):hover{background:var(--secondary)}
+.quiz-opt.correct{background:rgba(91,117,83,0.1);border-color:rgba(91,117,83,0.3);color:var(--profit)}
+.quiz-opt.wrong{background:rgba(192,90,65,0.1);border-color:rgba(192,90,65,0.3);color:var(--loss)}
+.strat-banner{padding:0.75rem 1rem;border:1px solid var(--primary);background:rgba(45,74,62,0.06);border-radius:4px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+@media(min-width:1024px){.login-left{display:flex}}
+@media(max-width:1023px){.grid-13{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:1fr 1fr}.grid-5{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--border);background:var(--card);margin-top:2rem}
+.footer-inner{max-width:1400px;margin:0 auto;padding:1.5rem 1rem}
+.warn-box{display:flex;align-items:flex-start;gap:0.5rem;padding:0.75rem;background:rgba(217,152,74,0.05);border:1px solid rgba(217,152,74,0.2);border-radius:2px;margin-bottom:1rem}
+.ext-link{display:flex;align-items:flex-start;gap:0.5rem;padding:0.75rem;background:var(--bg);border:1px solid var(--muted);border-radius:2px;text-decoration:none;color:inherit;transition:border-color 0.15s}
+.ext-link:hover{border-color:var(--primary)}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="login-page" data-testid="login-page">
+  <div class="login-left">
+    <div class="circle" style="width:16rem;height:16rem;top:5rem;left:2rem"></div>
+    <div class="circle" style="width:24rem;height:24rem;bottom:5rem;right:2rem"></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="font-h" style="font-size:3rem;color:var(--primary-fg);margin-bottom:1.5rem;letter-spacing:-0.02em">TCJ Options Flow</h1>
+      <p style="color:#a8bfb3;font-size:1.125rem;margin-bottom:0.5rem">Options Trading Simulation &amp; Education Platform</p>
+      <p style="color:var(--accent);font-size:1rem;margin-bottom:3rem">期权交易模拟与教育平台</p>
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+        <div style="display:flex;align-items:center;gap:1rem"><div style="width:2.5rem;height:2.5rem;background:rgba(217,152,74,0.2);display:flex;align-items:center;justify-content:center;border-radius:2px;color:var(--accent);font-size:1.25rem">&#8593;</div><div><div style="color:var(--primary-fg);font-weight:600;font-size:0.875rem">Market Data</div><div style="color:#7a9b8c;font-size:0.75rem">实时模拟市场数据</div></div></div>
+        <div style="display:flex;align-items:center;gap:1rem"><div style="width:2.5rem;height:2.5rem;background:rgba(217,152,74,0.2);display:flex;align-items:center;justify-content:center;border-radius:2px;color:var(--accent);font-size:1.25rem">&#9678;</div><div><div style="color:var(--primary-fg);font-weight:600;font-size:0.875rem">Strategy Analysis</div><div style="color:#7a9b8c;font-size:0.75rem">策略分析与收益图</div></div></div>
+        <div style="display:flex;align-items:center;gap:1rem"><div style="width:2.5rem;height:2.5rem;background:rgba(217,152,74,0.2);display:flex;align-items:center;justify-content:center;border-radius:2px;color:var(--accent);font-size:1.25rem">&#9733;</div><div><div style="color:var(--primary-fg);font-weight:600;font-size:0.875rem">Options Education</div><div style="color:#7a9b8c;font-size:0.75rem">期权基础教程</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div style="width:100%;max-width:420px;margin:auto">
+      <div style="margin-bottom:1.5rem;display:block" class="mobile-title">
+        <h1 class="font-h" style="font-size:1.875rem;font-weight:700">TCJ Options Flow</h1>
+        <p style="color:var(--muted-fg);font-size:0.875rem">期权交易模拟平台</p>
+      </div>
+      <div class="auth-box">
+        <div style="display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem">
+          <button class="auth-tab active" onclick="switchAuth('login')" id="tab-login" data-testid="tab-login">Login / 登录</button>
+          <button class="auth-tab" onclick="switchAuth('register')" id="tab-register" data-testid="tab-register">Register / 注册</button>
+        </div>
+        <div id="auth-error" class="auth-error" style="margin-bottom:0.75rem" data-testid="auth-error"></div>
+        <div id="register-name" style="display:none;margin-bottom:1rem">
+          <label style="display:block;font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);margin-bottom:0.375rem;font-weight:500">Name / 姓名</label>
+          <input class="auth-input" id="inp-name" placeholder="Your name" data-testid="inp-name">
+        </div>
+        <div style="margin-bottom:1rem">
+          <label style="display:block;font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);margin-bottom:0.375rem;font-weight:500">Email / 邮箱</label>
+          <input class="auth-input" id="inp-email" type="email" placeholder="you@example.com" data-testid="inp-email">
+        </div>
+        <div style="margin-bottom:1.25rem">
+          <label style="display:block;font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);margin-bottom:0.375rem;font-weight:500">Password / 密码</label>
+          <input class="auth-input" id="inp-pass" type="password" placeholder="Enter password" data-testid="inp-pass">
+        </div>
+        <button class="auth-btn" onclick="doAuth()" data-testid="auth-submit-btn">Sign In / 登录</button>
+      </div>
+      <p style="text-align:center;font-size:0.6875rem;color:var(--muted-fg);margin-top:1.5rem">Educational simulator only. Not investment advice.<br>仅供教育模拟，不构成投资建议。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="main-app" style="display:none" data-testid="main-app">
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo"><div class="nav-logo-box"><span>TCJ</span></div><span class="nav-logo-text">Options Flow</span></div>
+    <div class="nav-btns">
+      <button class="nav-btn edu active" onclick="showView('edu')" id="nb-edu" data-testid="nav-edu">Options 101</button>
+      <button class="nav-btn" onclick="showView('market')" id="nb-market" data-testid="nav-market">Market Data</button>
+      <button class="nav-btn" onclick="showView('strategy')" id="nb-strategy" data-testid="nav-strategy">Strategy</button>
+      <button class="nav-btn" onclick="showView('greeks')" id="nb-greeks" data-testid="nav-greeks">Greeks Lab</button>
+    </div>
+    <div class="nav-user"><span id="user-name" data-testid="user-name">User</span><button onclick="doLogout()" data-testid="logout-btn">Logout</button></div>
+  </div>
+  <div class="step-bar" id="step-bar">
+    <div class="step-item done" onclick="showView('edu')">1. 期权基础</div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="showView('market')">2. 市场数据</div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="showView('strategy')">3. 策略分析</div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="showView('greeks')">4. Greeks 实验室</div>
+  </div>
+</nav>
+
+<div class="main">
+<!-- ===== MARKET DATA VIEW ===== -->
+<div class="view" id="view-market">
+  <div class="card-header">
+    <h2 class="card-title">Market Data Explorer</h2>
+    <p class="card-sub">历史趋势 · 价格 · 成交量 · 波动率 / Price History · Volume · Volatility</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap">
+    <input id="ticker-input" class="auth-input font-m" style="width:5rem;padding:0.5rem 0.75rem;font-size:0.875rem" value="AAPL" onkeydown="if(event.key==='Enter')loadTicker(this.value)" oninput="this.value=this.value.toUpperCase()" data-testid="ticker-input">
+    <div id="ticker-presets" style="display:flex;gap:0.25rem;flex-wrap:wrap"></div>
+  </div>
+  <div id="market-loading" style="display:none;text-align:center;padding:3rem;color:var(--muted-fg)" class="font-m">Loading data...</div>
+  <div id="market-content" class="grid grid-13">
+    <div>
+      <div class="card" id="stock-info"></div>
+      <p style="font-size:0.6875rem;color:var(--muted-fg);margin-top:0.5rem;padding:0 0.25rem" id="stock-sector"></p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <div class="chart-wrap">
+        <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Price History / 历史价格 (Latest 36 Periods / 最新36期)</h4>
+        <canvas id="chart-price" height="280"></canvas>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:0.75rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg)">
+          <h4 style="font-weight:600;font-size:0.875rem">Price Table / 价格明细</h4>
+        </div>
+        <div style="max-height:320px;overflow-y:auto" id="price-table-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STRATEGY VIEW ===== -->
+<div class="view" id="view-strategy">
+  <div class="card-header">
+    <h2 class="card-title">Strategy Analysis / 策略分析</h2>
+    <p class="card-sub">Select strategy and view payoff · 选择策略查看收益图</p>
+  </div>
+  <div class="grid grid-13">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Strategy Recommender / 策略推荐</h4>
+        <div style="margin-bottom:0.75rem">
+          <label style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);display:block;margin-bottom:0.5rem;font-weight:500">Direction / 方向</label>
+          <div style="display:flex;gap:0.5rem" id="dir-btns"></div>
+        </div>
+        <div style="margin-bottom:0.75rem">
+          <label style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);display:block;margin-bottom:0.5rem;font-weight:500">Volatility / 波动率</label>
+          <div style="display:flex;gap:0.5rem" id="vol-btns"></div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <label style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);display:block;margin-bottom:0.5rem;font-weight:500">Time / 期限</label>
+          <div style="display:flex;gap:0.5rem" id="time-btns"></div>
+        </div>
+        <button class="auth-btn" style="background:var(--accent)" onclick="getRecs()" data-testid="get-recs-btn">Get Recommendations / 获取推荐</button>
+        <div id="recs-panel" style="display:none;margin-top:1rem"></div>
+      </div>
+      <div class="card" id="strat-params">
+        <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Parameters / 参数</h4>
+        <div id="param-sliders"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h4 style="font-weight:600;font-size:0.875rem">All Strategies / 所有策略</h4>
+          <div style="display:flex;gap:0.25rem" id="filter-btns"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem" id="strat-grid"></div>
+      </div>
+      <div id="strat-detail"></div>
+      <div id="payoff-section" style="display:none">
+        <div class="chart-wrap">
+          <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:0.25rem">Payoff Diagram / 收益图 — <span id="payoff-strat-name"></span></h4>
+          <p style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.25rem" id="payoff-strat-desc"></p>
+          <p style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.75rem">X: Underlying Price at Expiry / 到期时标的价格 | Y: Profit/Loss / 收益/亏损</p>
+          <div style="display:flex;gap:1rem;margin-bottom:0.5rem;font-size:0.6875rem;align-items:center">
+            <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:16px;height:3px;background:#5B7553;border-radius:1px"></span><span style="color:#5B7553">At Expiry / 到期收益 (Green)</span></span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:16px;height:0;border-top:2px dashed #8B5CF6"></span><span style="color:#8B5CF6">Current Value / 当前价值 (Purple)</span></span>
+          </div>
+          <canvas id="chart-payoff" height="320"></canvas>
+        </div>
+      </div>
+      <div id="scenario-section" style="display:none">
+        <div class="card">
+          <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:0.5rem">Scenario Analysis / 情景分析</h4>
+          <p style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.75rem">Strategy (组合结构) defines position. Scenario (路径模拟) shows P/L under different price paths.</p>
+          <div id="scenario-rows"></div>
+          <p style="font-size:0.5625rem;color:var(--muted-fg);margin-top:0.5rem">* Per share at expiry / 每股到期收益 · 1 Contract = 100 Shares</p>
+        </div>
+      </div>
+      <div id="strat-empty" class="card" style="text-align:center;padding:4rem">
+        <p style="color:var(--muted-fg);font-size:0.875rem">Select a strategy to view payoff diagram<br>选择策略查看收益图</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GREEKS LAB VIEW ===== -->
+<div class="view" id="view-greeks" data-testid="greeks-lab-view">
+  <div class="card-header">
+    <h2 class="card-title">Greeks Laboratory / Greeks 实验室</h2>
+    <p class="card-sub">Adjust parameters — watch Greeks respond in real-time / 调整参数，实时观察 Greeks 变化</p>
+  </div>
+  <!-- Strategy Indicator Banner -->
+  <div id="greeks-strat-banner" class="strat-banner" style="display:none" data-testid="greeks-strat-banner">
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <span style="font-size:0.6875rem;color:var(--muted-fg)">Linked Strategy / 关联策略:</span>
+      <strong id="greeks-strat-name" style="color:var(--primary);font-size:0.875rem" data-testid="greeks-strat-name"></strong>
+      <span id="greeks-strat-zh" style="color:var(--muted-fg);font-size:0.75rem"></span>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-sm" onclick="showView('strategy')" data-testid="go-to-strategy-btn">Change / 更换策略</button>
+      <button class="btn btn-sm" onclick="clearGreeksStrat()" data-testid="clear-strategy-btn">Clear / 清除</button>
+    </div>
+  </div>
+  <div id="greeks-no-strat" class="info-box" style="margin-bottom:1rem;border-left:3px solid var(--accent)" data-testid="greeks-no-strat">
+    <strong style="color:var(--accent)">Tip / 提示:</strong> 请先到 <a href="#" onclick="showView('strategy');return false" style="color:var(--primary);font-weight:600">Strategy 策略分析</a> 页面选择一个策略，右侧图表将自动联动显示该策略的欧式vs美式期权对比分析。
+  </div>
+  <div class="grid grid-13">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Parameters / 参数调节</h4>
+        <div id="greeks-sliders"></div>
+      </div>
+      <div class="card">
+        <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Option Greeks</h4>
+        <div id="greeks-cards"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <!-- Theoretical Price -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+          <h4 style="font-weight:600;font-size:0.875rem">Theoretical Option Price (Call) / 理论期权价格</h4>
+          <button class="btn btn-sm" onclick="toggleBS()" id="bs-toggle-btn">Show BS Formula / 显示公式</button>
+        </div>
+        <div class="font-m" style="font-size:2.5rem;font-weight:700;color:var(--primary)" id="theo-price">$0.00</div>
+        <div class="font-m" style="font-size:0.875rem;color:var(--muted-fg)" id="theo-put">Put Price: $0.00</div>
+        <div id="bs-formula" style="display:none;margin-top:1rem"></div>
+      </div>
+      <!-- Strategy-Linked Pricing Comparison -->
+      <div class="card" style="padding:0;overflow:hidden" data-testid="strategy-pricing-card">
+        <div style="padding:1.25rem;border-bottom:1px solid var(--border);background:var(--bg)">
+          <h3 style="font-weight:600;font-size:1rem" id="am-section-title">European vs American Options / 欧式 vs 美式期权</h3>
+          <p style="font-size:0.75rem;color:var(--muted-fg);margin-top:0.25rem" id="am-section-subtitle">欧式期权仅能在到期日行权，美式期权可在到期前任意时间行权</p>
+        </div>
+        <div style="padding:1.25rem">
+          <div id="am-type-row" style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+            <div><label style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted-fg);display:block;margin-bottom:0.375rem;font-weight:500">Type / 类型</label><div style="display:flex;gap:0.25rem"><button class="btn active" id="am-call" onclick="setAmType('call')">Call / 认购</button><button class="btn" id="am-put" onclick="setAmType('put')">Put / 认沽</button></div></div>
+          </div>
+          <div id="am-strat-legs-row" style="display:none;margin-bottom:1rem;padding:0.5rem 0.75rem;background:rgba(45,74,62,0.05);border:1px solid var(--border);border-radius:2px;font-size:0.6875rem;color:var(--muted-fg)">
+            <span style="font-weight:600;color:var(--primary)">Strategy Legs / 策略组合:</span> <span id="am-strat-legs-text"></span>
+          </div>
+          <div class="grid grid-4" style="margin-bottom:1rem;gap:0.75rem">
+            <div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Spot / 现价</label><input class="auth-input font-m" type="number" id="am-spot" value="150" onchange="calcAm()" data-testid="am-spot"></div>
+            <div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Strike K1 / 行权价1</label><input class="auth-input font-m" type="number" id="am-strike" value="150" onchange="calcAm()" data-testid="am-strike"></div>
+            <div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">IV% / 波动率</label><input class="auth-input font-m" type="number" id="am-iv" value="25" onchange="calcAm()" data-testid="am-iv"></div>
+            <div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">DTE / 天数</label><input class="auth-input font-m" type="number" id="am-dte" value="30" onchange="calcAm()" data-testid="am-dte"></div>
+          </div>
+          <div id="am-strike2-row" style="display:none;margin-bottom:1rem">
+            <label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Strike K2 / 行权价2 (for spread strategies)</label>
+            <input class="auth-input font-m" type="number" id="am-strike2" value="196" onchange="calcAm()" style="width:8rem" data-testid="am-strike2">
+          </div>
+          <div class="grid grid-3" style="margin-bottom:1rem;gap:0.75rem" id="am-results" data-testid="am-results"></div>
+          <div style="background:var(--bg);border:1px solid var(--muted);padding:1rem;border-radius:2px">
+            <h5 style="font-weight:600;font-size:0.875rem;margin-bottom:0.25rem" id="am-chart-title">Option Pricing Comparison</h5>
+            <p style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.75rem">X: Underlying Price / 标的价格 | Y: Option Value / 期权价值</p>
+            <div style="display:flex;gap:1rem;margin-bottom:0.5rem;font-size:0.6875rem;align-items:center">
+              <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:16px;height:3px;background:#3B82F6;border-radius:1px"></span><span style="color:#3B82F6">At Expiry / 到期收益 (Blue)</span></span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:16px;height:0;border-top:2px dashed #DC2626"></span><span style="color:#DC2626">European / 欧式 (Red)</span></span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:16px;height:3px;background:#16A34A;border-radius:1px"></span><span style="color:#16A34A">American / 美式 (Green)</span></span>
+            </div>
+            <canvas id="chart-am" height="280" data-testid="chart-am"></canvas>
+            <div class="info-box" style="margin-top:0.75rem" id="am-explain" data-testid="am-explain"></div>
+          </div>
+          <!-- Strategy-specific profitability analysis -->
+          <div id="strat-profit-analysis" style="display:none;margin-top:1rem" data-testid="strat-profit-analysis"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPTIONS 101 VIEW ===== -->
+<div class="view active" id="view-edu">
+  <div class="card-header">
+    <h2 class="card-title">Options 101 / 期权基础</h2>
+    <p class="card-sub">Learn options fundamentals / 学习期权基础知识</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;overflow-x:auto;padding-bottom:0.5rem" id="edu-tabs"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <button class="btn btn-sm" onclick="eduNav(-1)" id="edu-prev">Previous / 上一节</button>
+    <span class="font-m" style="font-size:0.75rem;color:var(--muted-fg)" id="edu-progress">1 / 7</span>
+    <button class="btn btn-sm" onclick="eduNav(1)" id="edu-next">Next / 下一节</button>
+  </div>
+  <div class="card" id="edu-content"></div>
+</div>
+</div><!-- /main -->
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <h4 style="font-weight:600;font-size:0.875rem;margin-bottom:0.75rem">Related Platforms / 相关平台</h4>
+    <div class="grid grid-5" style="margin-bottom:1rem;gap:0.75rem" id="ext-links"></div>
+    <div class="warn-box">
+      <span style="color:var(--accent);flex-shrink:0">&#9888;</span>
+      <p style="font-size:0.6875rem;color:var(--muted-fg)"><strong style="color:var(--accent)">Region Notice / 地区提示:</strong> Some platforms may not be accessible in certain regions. Please use VPN or local alternatives.<br>部分平台在中国大陆可能无法直接访问，建议使用VPN或当地替代平台。</p>
+    </div>
+    <div style="border-top:1px solid var(--muted);padding-top:1rem;display:flex;justify-content:space-between;font-size:0.6875rem;color:var(--muted-fg)">
+      <span>&copy; 2026 TCJ Options Flow · Educational simulator only / 仅供教育模拟</span>
+      <span>University of Birmingham · B15 2TY, UK</span>
+    </div>
+  </div>
+</footer>
+</div><!-- /main-app -->
+
+<div id="root" style="display:none"></div>
+
+<script>
+// ==================== MATH ====================
+function normalPDF(x){return Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI)}
+function normalCDF(x){
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const sign=x<0?-1:1,z=Math.abs(x)/Math.sqrt(2),t=1/(1+p*z);
+  const erfc=((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-z*z);
+  return 0.5*(1+sign*(1-erfc));
+}
+function bsCall(S,K,sig,T,r=0.05){
+  if(T<=0)return Math.max(S-K,0);if(sig<=0)return Math.max(S-K*Math.exp(-r*T),0);
+  const d1=(Math.log(S/K)+(r+0.5*sig*sig)*T)/(sig*Math.sqrt(T)),d2=d1-sig*Math.sqrt(T);
+  return S*normalCDF(d1)-K*Math.exp(-r*T)*normalCDF(d2);
+}
+function bsPut(S,K,sig,T,r=0.05){if(T<=0)return Math.max(K-S,0);return bsCall(S,K,sig,T,r)-S+K*Math.exp(-r*T)}
+function calcGreeks(S,K,vP,dD,r=0.05){
+  const sig=vP/100,T=dD/365;
+  if(T<=0||sig<=0){const cp=Math.max(S-K,0),pp=Math.max(K-S,0);return{callPrice:cp,putPrice:pp,delta:S>K?1:S<K?0:0.5,gamma:0,theta:0,vega:0,d1:0,d2:0}}
+  const d1=(Math.log(S/K)+(r+0.5*sig*sig)*T)/(sig*Math.sqrt(T)),d2=d1-sig*Math.sqrt(T);
+  const cp=bsCall(S,K,sig,T,r),pp=bsPut(S,K,sig,T,r);
+  return{callPrice:cp,putPrice:pp,delta:normalCDF(d1),gamma:normalPDF(d1)/(S*sig*Math.sqrt(T)),theta:(-(S*normalPDF(d1)*sig)/(2*Math.sqrt(T))-r*K*Math.exp(-r*T)*normalCDF(d2))/365,vega:S*normalPDF(d1)*Math.sqrt(T)/100,d1,d2};
+}
+function amBinomial(S,K,dD,vP,type='put',r=0.05,steps=60){
+  const T=dD/365;if(T<=0)return type==='put'?Math.max(K-S,0):Math.max(S-K,0);
+  const sig=vP/100,dt=T/steps,u=Math.exp(sig*Math.sqrt(dt)),d=1/u,p=(Math.exp(r*dt)-d)/(u-d),disc=Math.exp(-r*dt);
+  let v=Array.from({length:steps+1},(_,j)=>{const sn=S*Math.pow(u,j)*Math.pow(d,steps-j);return type==='put'?Math.max(K-sn,0):Math.max(sn-K,0)});
+  for(let i=steps-1;i>=0;i--)for(let j=0;j<=i;j++){const sn=S*Math.pow(u,j)*Math.pow(d,i-j);const ex=type==='put'?Math.max(K-sn,0):Math.max(sn-K,0);v[j]=Math.max(disc*(p*v[j+1]+(1-p)*v[j]),ex)}
+  return v[0];
+}
+
+// ==================== DATA ====================
+const STOCKS={AAPL:{name:"Apple Inc.",sector:"Technology",base:178.5},TSLA:{name:"Tesla Inc.",sector:"Automotive",base:248.3},NVDA:{name:"NVIDIA Corp.",sector:"Technology",base:875.2},MSFT:{name:"Microsoft Corp.",sector:"Technology",base:415.6},AMZN:{name:"Amazon.com Inc.",sector:"Consumer",base:186.4},META:{name:"Meta Platforms",sector:"Technology",base:510.8},SPY:{name:"S&P 500 ETF",sector:"ETF",base:530.25},QQQ:{name:"Nasdaq 100 ETF",sector:"ETF",base:460.15}};
+const PRESETS=['AAPL','TSLA','NVDA','MSFT','AMZN','META','SPY','QQQ'];
+const STRATS={covered_call:{name:"Covered Call",zh:"备兑看涨",cat:"bullish",desc:"Own stock, sell call for premium.",maxP:"Premium+(Strike-Entry)",maxL:"Net Premium Paid",be:"Entry-Premium",legs:["Long Stock","Short Call"]},protective_put:{name:"Protective Put",zh:"保护性看跌",cat:"bullish",desc:"Own stock, buy put as insurance.",maxP:"Unlimited",maxL:"Premium Paid",be:"Entry+Premium",legs:["Long Stock","Long Put"]},bull_call_spread:{name:"Bull Call Spread",zh:"牛市看涨价差",cat:"bullish",desc:"Buy lower strike call, sell higher.",maxP:"Strike Diff-Net Premium",maxL:"Net Premium",be:"Lower K+Net Premium",legs:["Long Call(lower K)","Short Call(higher K)"]},bull_put_spread:{name:"Bull Put Spread",zh:"牛市看跌价差",cat:"bullish",desc:"Sell higher put, buy lower put.",maxP:"Net Premium",maxL:"Strike Diff-Net Premium",be:"Higher K-Net Premium",legs:["Short Put(higher K)","Long Put(lower K)"]},bear_put_spread:{name:"Bear Put Spread",zh:"熊市看跌价差",cat:"bearish",desc:"Buy higher put, sell lower put.",maxP:"Strike Diff-Net Premium",maxL:"Net Premium",be:"Higher K-Net Premium",legs:["Long Put(higher K)","Short Put(lower K)"]},bear_call_spread:{name:"Bear Call Spread",zh:"熊市看涨价差",cat:"bearish",desc:"Sell lower call, buy higher call.",maxP:"Net Premium",maxL:"Strike Diff-Net Premium",be:"Lower K+Net Premium",legs:["Short Call(lower K)","Long Call(higher K)"]},straddle:{name:"Straddle",zh:"跨式组合",cat:"volatility",desc:"Buy call and put at same strike.",maxP:"Unlimited",maxL:"Total Premium",be:"Strike +/- Total Premium",legs:["Long Call","Long Put"]},strangle:{name:"Strangle",zh:"宽跨式组合",cat:"volatility",desc:"Buy call and put at different strikes.",maxP:"Unlimited",maxL:"Total Premium",be:"Call K+Prem / Put K-Prem",legs:["Long Call(higher K)","Long Put(lower K)"]},butterfly:{name:"Butterfly Spread",zh:"蝶式价差",cat:"volatility",desc:"Profit when price stays near middle.",maxP:"Middle Diff-Net Premium",maxL:"Net Premium",be:"Lower K+Prem / Upper K-Prem",legs:["Long Call(lower K)","2x Short Call(mid K)","Long Call(upper K)"]},collar:{name:"Collar Strategy",zh:"领口策略",cat:"volatility",desc:"Own stock, buy put, sell call.",maxP:"Call K-Entry",maxL:"Entry-Put K",be:"Entry+Net Premium",legs:["Long Stock","Long Put","Short Call"]}};
+const SMATRIX={"bullish-high-short":["covered_call","bull_put_spread"],"bullish-high-medium":["bull_call_spread","covered_call"],"bullish-high-long":["bull_call_spread","protective_put"],"bullish-normal-short":["bull_call_spread","bull_put_spread"],"bullish-normal-medium":["bull_call_spread","bull_put_spread"],"bullish-normal-long":["bull_call_spread","protective_put"],"bullish-low-short":["covered_call","bull_call_spread"],"bullish-low-medium":["bull_call_spread","covered_call"],"bullish-low-long":["bull_call_spread","covered_call"],"bearish-high-short":["bear_call_spread","bear_put_spread"],"bearish-high-medium":["bear_put_spread","bear_call_spread"],"bearish-high-long":["bear_put_spread","bear_call_spread"],"bearish-normal-short":["bear_call_spread","bear_put_spread"],"bearish-normal-medium":["bear_put_spread","bear_call_spread"],"bearish-normal-long":["bear_put_spread"],"bearish-low-short":["bear_call_spread","bear_put_spread"],"bearish-low-medium":["bear_put_spread"],"bearish-low-long":["bear_put_spread"],"neutral-high-short":["straddle","strangle"],"neutral-high-medium":["straddle","strangle"],"neutral-high-long":["strangle"],"neutral-normal-short":["butterfly","collar"],"neutral-normal-medium":["butterfly","collar"],"neutral-normal-long":["collar"],"neutral-low-short":["butterfly"],"neutral-low-medium":["butterfly","covered_call"],"neutral-low-long":["covered_call","collar"]};
+const GREEKS_INFO={Delta:{g:"\u0394",color:"#3B82F6",desc:"Option price change per $1 move in underlying.",zh:"标的价格每变$1时期权价格变动量。",detail:"Delta 0 to 1 for calls, -1 to 0 for puts. Higher delta means higher sensitivity to price changes."},Gamma:{g:"\u0393",color:"#8B5CF6",desc:"Rate of change of Delta per $1 move.",zh:"Delta的变化率，凸性风险。",detail:"Gamma measures how much Delta changes for every $1 change in the underlying."},Theta:{g:"\u0398",color:"#EF4444",desc:"Daily time decay for option holders.",zh:"每天的时间衰减量（买方为负值）。",detail:"Theta represents the loss in value of an option due to the passage of time."},Vega:{g:"\u03BD",color:"#F59E0B",desc:"Sensitivity to 1% IV change.",zh:"隐含波动率每变1%时期权价格变动。",detail:"Vega measures the change in an option's price for every 1% change in implied volatility."}};
+const EXT_LINKS=[{name:"CME Group Options",url:"https://www.cmegroup.com/markets/options.html",desc:"Futures & options contracts"},{name:"CBOE Options",url:"https://www.cboe.com/us/options/market_statistics/",desc:"Equity options data"},{name:"OCC",url:"https://www.theocc.com/",desc:"Options Clearing Corporation"},{name:"Nasdaq Options",url:"https://www.nasdaq.com/market-activity/quotes/option-chain",desc:"Real-time options chain"},{name:"Bloomberg Markets",url:"https://www.bloomberg.com/markets",desc:"Global financial news"}];
+const QUIZ=[{q:"买入Call期权，赋予你的权利是？",en:"Buying a Call gives you the right to?",opts:["以行权价买入标的/Buy at strike","以行权价卖出标的/Sell at strike","必须买入/Must buy","获得股息/Dividends"],c:0,ex:"Call grants the right (not obligation) to buy at the strike."},{q:"股价$110，行权价$100，Call是？",en:"Stock=$110, Strike=$100. This Call is:",opts:["实值 ITM ($10)","平值 ATM","虚值 OTM","无法判断"],c:0,ex:"Call ITM: Stock>Strike. Intrinsic=$10."},{q:"Delta=0.6，股价涨$1，期权变化？",en:"Delta=0.6, stock+$1. Option changes?",opts:["-$0.60","+$1.00","+$0.60","+$0.40"],c:2,ex:"Delta x move = 0.6 x $1 = +$0.60."},{q:"买方Theta为负意味着？",en:"Negative Theta for buyers means?",opts:["IV下降","进入虚值","每天时间损失","利率不利"],c:2,ex:"Theta costs buyers every day."},{q:"买1个Put，权利金$2.50，最大亏损？",en:"Buy 1 Put at $2.50. Max loss?",opts:["$2.50","$25","$250","Unlimited"],c:2,ex:"1 contract=100 shares. $2.50x100=$250."}];
+
+// ==================== STRATEGY EU vs AM EXPLANATIONS ====================
+const STRAT_EU_AM={
+  covered_call:{
+    zh:"<strong>备兑看涨策略</strong>：您持有股票并卖出看涨期权。<br>- <span style='color:var(--eu-red)'>欧式</span>：买方只能在到期日行权，卖方（您）不用担心提前被指派<br>- <span style='color:var(--am-green)'>美式</span>：买方可随时行权，您面临提前被指派风险（尤其除息日前）<br><strong>结论：作为卖方，欧式对您更有利，减少了被提前指派的不确定性</strong>",
+    en:"<strong>Covered Call</strong>: You hold stock and sell a call.<br>- <span style='color:var(--eu-red)'>European</span>: Buyer can only exercise at expiry, safer for seller<br>- <span style='color:var(--am-green)'>American</span>: Buyer can exercise anytime, creating assignment risk<br><strong>Verdict: European favors the seller (you) — no early assignment risk</strong>"
+  },
+  protective_put:{
+    zh:"<strong>保护性看跌策略</strong>：您持有股票并买入看跌期权作为保险。<br>- <span style='color:var(--eu-red)'>欧式</span>：只能在到期日行权，即使股价暴跌也必须等到到期<br>- <span style='color:var(--am-green)'>美式</span>：股价大跌时可立即行权锁定利润，灵活性更高<br><strong>结论：美式看跌期权更贵但保护性更强，深度实值时优势明显</strong>",
+    en:"<strong>Protective Put</strong>: You hold stock and buy a put as insurance.<br>- <span style='color:var(--eu-red)'>European</span>: Must wait until expiry to exercise, even in a crash<br>- <span style='color:var(--am-green)'>American</span>: Can exercise immediately when stock drops, locking in protection<br><strong>Verdict: American puts provide superior downside protection</strong>"
+  },
+  bull_call_spread:{
+    zh:"<strong>牛市看涨价差</strong>：买入低行权价Call，卖出高行权价Call。<br>- 两条腿都是看涨期权，对于<u>无股息股票</u>，美式Call和欧式Call价值几乎相同<br>- 因为提前行权Call通常不划算（会放弃时间价值）<br><strong>结论：两种类型差异极小，选择任一均可</strong>",
+    en:"<strong>Bull Call Spread</strong>: Buy lower-strike call, sell higher-strike call.<br>- Both legs are calls. For <u>non-dividend stocks</u>, American and European calls are nearly identical<br>- Early exercise of calls sacrifices time value, making it suboptimal<br><strong>Verdict: Minimal difference — both types perform similarly</strong>"
+  },
+  bull_put_spread:{
+    zh:"<strong>牛市看跌价差</strong>：卖出高行权价Put，买入低行权价Put。<br>- <span style='color:var(--eu-red)'>欧式</span>：作为卖方更安全，买方无法提前行权<br>- <span style='color:var(--am-green)'>美式</span>：您卖出的Put可能被提前行权，尤其深度实值时<br><strong>结论：卖方角度欧式更优；买方角度美式提供了提前行权灵活性</strong>",
+    en:"<strong>Bull Put Spread</strong>: Sell higher-strike put, buy lower-strike put.<br>- <span style='color:var(--eu-red)'>European</span>: Safer for seller, no early assignment<br>- <span style='color:var(--am-green)'>American</span>: Sold put may be exercised early, especially deep ITM<br><strong>Verdict: Sellers prefer European; American adds flexibility for buyers</strong>"
+  },
+  bear_put_spread:{
+    zh:"<strong>熊市看跌价差</strong>：买入高行权价Put，卖出低行权价Put。<br>- 您买入的Put有提前行权价值，美式版本更贵但更灵活<br>- 深度实值时，美式Put可立即行权获利<br><strong>结论：美式版本总成本略高，但在急跌行情中有优势</strong>",
+    en:"<strong>Bear Put Spread</strong>: Buy higher-strike put, sell lower-strike put.<br>- Your long put has early exercise value; American version costs more but is more flexible<br>- Deep ITM American puts can be exercised immediately for profit<br><strong>Verdict: American version slightly more expensive but advantageous in sharp drops</strong>"
+  },
+  bear_call_spread:{
+    zh:"<strong>熊市看涨价差</strong>：卖出低行权价Call，买入高行权价Call。<br>- 与牛市看涨价差类似，两腿均为Call<br>- 对于无股息股票，美式和欧式几乎无差别<br><strong>结论：差异极小，两种类型表现相似</strong>",
+    en:"<strong>Bear Call Spread</strong>: Sell lower-strike call, buy higher-strike call.<br>- Similar to bull call spread, both legs are calls<br>- For non-dividend stocks, minimal difference<br><strong>Verdict: Negligible difference between types</strong>"
+  },
+  straddle:{
+    zh:"<strong>跨式组合</strong>：同时买入Call和Put（同一行权价）。<br>- Call部分：欧式和美式几乎相同（无股息股票）<br>- Put部分：美式Put有提前行权溢价，使总成本略高<br>- 股价大幅下跌时，美式Put可提前行权，<span style='color:var(--am-green)'>提前锁定利润</span><br><strong>结论：美式跨式组合总成本稍高，但提供了更多获利机会</strong>",
+    en:"<strong>Straddle</strong>: Buy call and put at the same strike.<br>- Call leg: Nearly identical for both types (non-dividend stocks)<br>- Put leg: American puts have early exercise premium, increasing total cost<br>- In sharp drops, American put can be exercised early to <span style='color:var(--am-green)'>lock in profits</span><br><strong>Verdict: American straddle costs slightly more but offers more profit opportunities</strong>"
+  },
+  strangle:{
+    zh:"<strong>宽跨式组合</strong>：买入不同行权价的Call和Put。<br>- 与跨式类似，Put部分的美式溢价是主要差异<br>- 大幅波动时，美式期权的灵活性更有价值<br><strong>结论：美式版本更灵活，适合预期大幅波动的场景</strong>",
+    en:"<strong>Strangle</strong>: Buy call and put at different strikes.<br>- Similar to straddle, the American put premium is the main difference<br>- American flexibility is more valuable in high volatility scenarios<br><strong>Verdict: American version more flexible, better for expected large moves</strong>"
+  },
+  butterfly:{
+    zh:"<strong>蝶式价差</strong>：三个行权价的Call组合（买低K + 卖2x中K + 买高K）。<br>- 全部由Call组成，无股息股票时美式和欧式差异极小<br>- 这是一个方向中性策略，利润来自标的价格稳定<br><strong>结论：几乎无差异，两种类型表现一致</strong>",
+    en:"<strong>Butterfly Spread</strong>: Three call strikes (buy low + sell 2x mid + buy high).<br>- All calls, minimal difference for non-dividend stocks<br>- Direction-neutral strategy profiting from price stability<br><strong>Verdict: Virtually no difference between types</strong>"
+  },
+  collar:{
+    zh:"<strong>领口策略</strong>：持有股票 + 买入Put + 卖出Call。<br>- <span style='color:var(--am-green)'>买入的Put</span>：美式可提前行权，下跌时保护更强<br>- <span style='color:var(--eu-red)'>卖出的Call</span>：美式版本有被提前指派风险<br><strong>结论：美式期权增加了Put保护的价值，但也增加了Call被指派的风险，综合影响取决于市场走势</strong>",
+    en:"<strong>Collar</strong>: Hold stock + buy put + sell call.<br>- <span style='color:var(--am-green)'>Long put</span>: American provides stronger downside protection (early exercise)<br>- <span style='color:var(--eu-red)'>Short call</span>: American increases assignment risk<br><strong>Verdict: Trade-off — better protection vs higher assignment risk</strong>"
+  }
+};
+
+// ==================== STATE ====================
+let currentUser=null,currentView='edu',curTicker='AAPL',curStock=null;
+let sDir='bullish',sVol='normal',sTime='medium',selStrat=null,stratFilter='all';
+let sp=178,sk=179,sk2=196,sIv=25,sDte=30;
+let gPrice=178,gStrike=179,gVol=20,gDte=30;
+let amType='call',amStyleV='american';
+let eduIdx=0,quizAnswers=Array(QUIZ.length).fill(null);
+
+// ==================== AUTH ====================
+let authMode='login';
+function switchAuth(mode){
+  authMode=mode;
+  document.getElementById('tab-login').className='auth-tab'+(mode==='login'?' active':'');
+  document.getElementById('tab-register').className='auth-tab'+(mode==='register'?' active':'');
+  document.getElementById('register-name').style.display=mode==='register'?'block':'none';
+  document.querySelector('.auth-btn').textContent=mode==='login'?'Sign In / 登录':'Create Account / 注册';
+  document.getElementById('auth-error').style.display='none';
+}
+function doAuth(){
+  const email=document.getElementById('inp-email').value.trim();
+  const pass=document.getElementById('inp-pass').value;
+  if(!email||!pass){showAuthError('Please fill all fields / 请填写所有字段');return}
+  if(authMode==='register'&&pass.length<6){showAuthError('Password min 6 chars / 密码至少6位');return}
+  const name=authMode==='register'?document.getElementById('inp-name').value||'User':'User';
+  let users=JSON.parse(localStorage.getItem('tcj_users')||'[]');
+  if(authMode==='register'){
+    if(users.find(u=>u.email===email.toLowerCase())){showAuthError('Email already registered / 邮箱已注册');return}
+    users.push({email:email.toLowerCase(),name,pass});
+    localStorage.setItem('tcj_users',JSON.stringify(users));
+    currentUser={email:email.toLowerCase(),name};
+  }else{
+    const u=users.find(u=>u.email===email.toLowerCase()&&u.pass===pass);
+    if(!u){
+      if(!users.length&&email==='admin@example.com'&&pass==='admin123'){currentUser={email,name:'Admin'}}
+      else{showAuthError('Invalid email or password / 邮箱或密码错误');return}
+    }else{currentUser={email:u.email,name:u.name}}
+  }
+  localStorage.setItem('tcj_user',JSON.stringify(currentUser));
+  showApp();
+}
+function showAuthError(msg){const el=document.getElementById('auth-error');el.textContent=msg;el.style.display='block'}
+function doLogout(){currentUser=null;localStorage.removeItem('tcj_user');document.getElementById('login-page').style.display='flex';document.getElementById('main-app').style.display='none'}
+
+// ==================== APP INIT ====================
+function showApp(){
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('user-name').textContent=currentUser.name||currentUser.email;
+  initAll();
+}
+function initAll(){
+  buildPresets();buildExtLinks();buildDirBtns();buildVolBtns();buildTimeBtns();buildFilterBtns();
+  buildStratGrid();buildParamSliders();buildGreeksSliders();buildEduTabs();
+  loadTicker('AAPL');updateGreeks();calcAm();showEduSection(0);
+}
+
+// ==================== VIEWS ====================
+function showView(v){
+  currentView=v;
+  ['market','strategy','greeks','edu'].forEach(k=>{
+    document.getElementById('view-'+k).className='view'+(k===v?' active':'');
+    const nb=document.getElementById('nb-'+k);
+    if(nb){nb.className='nav-btn'+(k==='edu'?' edu':'')+(k===v?' active':'')}
+  });
+  const steps=document.querySelectorAll('.step-item');
+  const lines=document.querySelectorAll('.step-line');
+  const idx=['edu','market','strategy','greeks'].indexOf(v);
+  steps.forEach((s,i)=>s.className='step-item'+(i<=idx?' done':''));
+  lines.forEach((l,i)=>l.className='step-line'+(i<idx?' done':''));
+  // Delayed redraw for charts (fixes hidden container width=0 issue)
+  if(v==='market'){setTimeout(()=>{loadTicker(curTicker||'AAPL')},100)}
+  if(v==='greeks'){updateGreeksStratBanner();syncAmFromSliders();setTimeout(()=>calcAm(),50)}
+  if(v==='strategy'&&selStrat){setTimeout(()=>updatePayoff(),50)}
+}
+
+// ==================== GREEKS LAB STRATEGY LINK ====================
+function updateGreeksStratBanner(){
+  const banner=document.getElementById('greeks-strat-banner');
+  const noStrat=document.getElementById('greeks-no-strat');
+  const typeRow=document.getElementById('am-type-row');
+  const legsRow=document.getElementById('am-strat-legs-row');
+  if(selStrat&&STRATS[selStrat]){
+    banner.style.display='flex';
+    noStrat.style.display='none';
+    document.getElementById('greeks-strat-name').textContent=STRATS[selStrat].name;
+    document.getElementById('greeks-strat-zh').textContent=STRATS[selStrat].zh;
+    const needsK2=['bull_call_spread','bull_put_spread','bear_put_spread','bear_call_spread','strangle','butterfly','collar'];
+    document.getElementById('am-strike2-row').style.display=needsK2.includes(selStrat)?'block':'none';
+    document.getElementById('am-section-title').textContent=STRATS[selStrat].name+' — European vs American / 欧式 vs 美式';
+    document.getElementById('am-section-subtitle').textContent='基于所选策略计算欧式与美式期权定价差异 / Strategy-linked pricing comparison';
+    // Hide Call/Put toggle, show strategy legs
+    typeRow.style.display='none';
+    legsRow.style.display='block';
+    document.getElementById('am-strat-legs-text').textContent=STRATS[selStrat].legs.join(' + ');
+  }else{
+    banner.style.display='none';
+    noStrat.style.display='block';
+    document.getElementById('am-strike2-row').style.display='none';
+    document.getElementById('am-section-title').textContent='European vs American Options / 欧式 vs 美式期权';
+    document.getElementById('am-section-subtitle').textContent='欧式期权仅能在到期日行权，美式期权可在到期前任意时间行权';
+    // Show Call/Put toggle, hide strategy legs
+    typeRow.style.display='flex';
+    legsRow.style.display='none';
+  }
+}
+function clearGreeksStrat(){selStrat=null;updateGreeksStratBanner();calcAm()}
+function syncAmFromSliders(){
+  document.getElementById('am-spot').value=gPrice;
+  document.getElementById('am-strike').value=gStrike;
+  document.getElementById('am-iv').value=gVol;
+  document.getElementById('am-dte').value=gDte;
+  document.getElementById('am-strike2').value=Math.round(gStrike*1.1);
+}
+
+// ==================== STRATEGY OPTION VALUE CALCULATION ====================
+function calcStratEU(S,K1,K2,iv,dte,type){
+  const sig=iv/100,T=dte/365;
+  return type==='call'?bsCall(S,K1,sig,T):bsPut(S,K1,sig,T);
+}
+function calcStratAM(S,K,iv,dte,type){return amBinomial(S,K,dte,iv,type)}
+function stratOptionValue(strat,S,K1,K2,iv,dte,useAm){
+  const fn=useAm?calcStratAM:function(s,k,_iv,_dte,type){return calcStratEU(s,k,0,_iv,_dte,type)};
+  const sig=iv/100,T=dte/365;
+  function eu(s,k,t){return t==='call'?bsCall(s,k,sig,T):bsPut(s,k,sig,T)}
+  function am(s,k,t){return amBinomial(s,k,dte,iv,t)}
+  function opt(s,k,t){return useAm?am(s,k,t):eu(s,k,t)}
+  const mid=(K1+K2)/2;
+  switch(strat){
+    case'covered_call':return -opt(S,K1,'call');
+    case'protective_put':return opt(S,K1,'put');
+    case'bull_call_spread':return opt(S,K1,'call')-opt(S,K2,'call');
+    case'bull_put_spread':return -opt(S,K2,'put')+opt(S,K1,'put');
+    case'bear_put_spread':return opt(S,K2,'put')-opt(S,K1,'put');
+    case'bear_call_spread':return -opt(S,K1,'call')+opt(S,K2,'call');
+    case'straddle':return opt(S,K1,'call')+opt(S,K1,'put');
+    case'strangle':return opt(S,K2,'call')+opt(S,K1,'put');
+    case'butterfly':return opt(S,K1,'call')-2*opt(S,mid,'call')+opt(S,K2,'call');
+    case'collar':return opt(S,K1,'put')-opt(S,K2,'call');
+    default:return opt(S,K1,amType);
+  }
+}
+function stratIntrinsic(strat,S,K1,K2){
+  const cI=(s,k)=>Math.max(s-k,0),pI=(s,k)=>Math.max(k-s,0),mid=(K1+K2)/2;
+  switch(strat){
+    case'covered_call':return -cI(S,K1);
+    case'protective_put':return pI(S,K1);
+    case'bull_call_spread':return cI(S,K1)-cI(S,K2);
+    case'bull_put_spread':return -pI(S,K2)+pI(S,K1);
+    case'bear_put_spread':return pI(S,K2)-pI(S,K1);
+    case'bear_call_spread':return -cI(S,K1)+cI(S,K2);
+    case'straddle':return cI(S,K1)+pI(S,K1);
+    case'strangle':return cI(S,K2)+pI(S,K1);
+    case'butterfly':return cI(S,K1)-2*cI(S,mid)+cI(S,K2);
+    case'collar':return pI(S,K1)-cI(S,K2);
+    default:return amType==='call'?cI(S,K1):pI(S,K1);
+  }
+}
+
+// ==================== MARKET DATA ====================
+function genHistory(base,seed){
+  let rng=seed||42,prices=[],price=base*0.7;
+  function rand(){rng=(rng*16807+0)%2147483647;return(rng-1)/2147483646}
+  for(let i=0;i<36;i++){
+    const drift=(rand()-0.5)*0.08+0.005;price=Math.max(price*(1+drift),base*0.3);
+    const vol=15+rand()*30,volume=Math.round((20+rand()*60)*1e6);
+    const d=new Date(2023,i,1);
+    prices.push({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),close:+price.toFixed(2),open:+(price*(1+(rand()-0.5)*0.02)).toFixed(2),high:+(price*(1+rand()*0.04)).toFixed(2),low:+(price*(1-rand()*0.04)).toFixed(2),volume,vol:+vol.toFixed(1)});
+  }
+  prices[prices.length-1].close=base;return prices;
+}
+function buildPresets(){document.getElementById('ticker-presets').innerHTML=PRESETS.map(s=>`<button class="btn btn-sm font-m${s===curTicker?' active':''}" onclick="loadTicker('${s}')">${s}</button>`).join('')}
+function loadTicker(sym){
+  sym=sym.toUpperCase();if(!STOCKS[sym])return;
+  curTicker=sym;curStock=STOCKS[sym];
+  document.getElementById('ticker-input').value=sym;buildPresets();
+  const h=genHistory(curStock.base,hashStr(sym));
+  sp=curStock.base;sk=Math.round(sp);sk2=Math.round(sp*1.1);
+  const tSeed=hashStr(sym+'salt');
+  const chg=+((((tSeed%1000)/1000)*10-5)).toFixed(2);
+  const vol=+(18+((tSeed%500)/500)*22).toFixed(1);
+  const volume=Math.round(((tSeed%700)/700)*80+10)*1e6;
+  const avg=+(h.reduce((a,p)=>a+p.close,0)/h.length).toFixed(2);
+  const hi52=Math.max(...h.slice(-12).map(p=>p.high)).toFixed(2);
+  const lo52=Math.min(...h.slice(-12).map(p=>p.low)).toFixed(2);
+  document.getElementById('stock-info').innerHTML=`<div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem"><div style="width:2.5rem;height:2.5rem;background:var(--primary);display:flex;align-items:center;justify-content:center;border-radius:2px"><span style="color:var(--primary-fg);font-family:'IBM Plex Mono';font-size:0.625rem;font-weight:700">${sym.slice(0,2)}</span></div><div><h3 style="font-weight:700;font-size:1rem;color:var(--fg)">${sym}</h3><p style="font-size:0.6875rem;color:var(--muted-fg)">${curStock.name}</p></div></div><div class="stat-row"><span class="stat-label">Current Price / 当前价格</span><span class="stat-val" style="color:var(--primary)">$${curStock.base.toFixed(2)}</span></div><div class="stat-row"><span class="stat-label">Change / 涨跌</span><span class="stat-val" style="color:${chg>=0?'var(--profit)':'var(--loss)'}">${chg>0?'+':''}${chg}</span></div><div class="stat-row"><span class="stat-label">Volume / 成交量</span><span class="stat-val" style="color:var(--accent)">${fmtVol(volume)}</span></div><div class="stat-row"><span class="stat-label">Volatility / 波动率</span><span class="stat-val" style="color:var(--purple)">${vol}%</span></div><div class="stat-row"><span class="stat-label">Monthly Avg / 月均价</span><span class="stat-val">$${avg}</span></div><div class="stat-row"><span class="stat-label">52W High / 52周高</span><span class="stat-val" style="color:var(--profit)">$${hi52}</span></div><div class="stat-row"><span class="stat-label">52W Low / 52周低</span><span class="stat-val" style="color:var(--loss)">$${lo52}</span></div>`;
+  document.getElementById('stock-sector').textContent=curStock.sector+' · Simulated Data / 模拟数据';
+  const rev=[...h].reverse();
+  document.getElementById('price-table-wrap').innerHTML=`<table class="tbl"><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Vol</th><th>IV%</th></tr></thead><tbody>${rev.map(r=>`<tr><td>${r.date}</td><td>$${r.open.toFixed(2)}</td><td style="color:var(--profit)">$${r.high.toFixed(2)}</td><td style="color:var(--loss)">$${r.low.toFixed(2)}</td><td style="font-weight:600">$${r.close.toFixed(2)}</td><td style="color:var(--muted-fg)">${fmtVol(r.volume)}</td><td style="color:var(--accent)">${r.vol}%</td></tr>`).join('')}</tbody></table>`;
+  drawPriceChart(h);
+}
+function drawPriceChart(data){
+  const c=document.getElementById('chart-price'),ctx=c.getContext('2d');
+  const W=Math.max(c.parentElement.clientWidth-40,300),H=280;
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const prices=data.map(d=>d.close),minP=Math.min(...prices)*0.95,maxP=Math.max(...prices)*1.05;
+  const pad={t:10,r:10,b:42,l:50},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  ctx.strokeStyle='#E5E3D8';ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText('$'+(maxP-(maxP-minP)*i/4).toFixed(0),pad.l-5,y+3)}
+  ctx.textAlign='center';
+  for(let i=0;i<data.length;i+=6){const x=pad.l+cw*i/(data.length-1);ctx.fillStyle='#6B6A61';ctx.fillText(data[i].date,x,H-28)}
+  ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Date / 日期',pad.l+cw/2,H-12);
+  ctx.save();ctx.translate(12,pad.t+ch/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Price ($) / 价格',0,0);ctx.restore()
+  ctx.beginPath();ctx.strokeStyle='#2D4A3E';ctx.lineWidth=2;
+  prices.forEach((p,i)=>{const x=pad.l+cw*i/(prices.length-1),y=pad.t+ch*(1-(p-minP)/(maxP-minP));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.stroke();
+  // Store data for hover tooltip
+  c._chartData={data,prices,minP,maxP,pad,cw,ch,W,H};
+  c._baseImg=ctx.getImageData(0,0,c.width,c.height);
+  setupChartHover(c,'price');
+}
+
+// ==================== STRATEGY ====================
+function buildDirBtns(){
+  const el=document.getElementById('dir-btns');
+  el.innerHTML='';
+  [{v:'bullish',l:'Bullish',z:'看涨',c:'var(--profit)'},{v:'neutral',l:'Neutral',z:'中性',c:'var(--accent)'},{v:'bearish',l:'Bearish',z:'看跌',c:'var(--loss)'}].forEach(d=>{
+    el.innerHTML+=`<button class="dir-btn" id="db-${d.v}" onclick="setDir('${d.v}')" style="${sDir===d.v?`background:${d.c}15;border-color:${d.c};color:${d.c}`:''}">${d.l}<span style="font-size:0.5625rem;opacity:0.7">${d.z}</span></button>`;
+  });
+}
+function setDir(v){sDir=v;['bullish','neutral','bearish'].forEach(d=>{const b=document.getElementById('db-'+d);const c=d==='bullish'?'var(--profit)':d==='bearish'?'var(--loss)':'var(--accent)';b.style.background=d===v?c.replace('var(','').replace(')','')+'15':'';b.style.borderColor=d===v?c:'var(--border)';b.style.color=d===v?c:'var(--muted-fg)'})}
+function buildVolBtns(){document.getElementById('vol-btns').innerHTML=['high','normal','low'].map(v=>`<button class="btn btn-sm${sVol===v?' active':''}" onclick="setVol2('${v}')">${v==='high'?'High/高':v==='normal'?'Normal/正常':'Low/低'}</button>`).join('')}
+function setVol2(v){sVol=v;buildVolBtns()}
+function buildTimeBtns(){document.getElementById('time-btns').innerHTML=['short','medium','long'].map(t=>`<button class="btn btn-sm${sTime===t?' active':''}" onclick="setTime2('${t}')">${t==='short'?'Short/短':t==='medium'?'Medium/中':'Long/长'}</button>`).join('')}
+function setTime2(t){sTime=t;buildTimeBtns()}
+function buildFilterBtns(){document.getElementById('filter-btns').innerHTML=['all','bullish','bearish','volatility'].map(f=>`<button class="btn btn-sm${stratFilter===f?' active':''}" onclick="setFilter('${f}')">${f==='all'?'All':f[0].toUpperCase()+f.slice(1)}</button>`).join('')}
+function setFilter(f){stratFilter=f;buildFilterBtns();buildStratGrid()}
+function getRecs(){
+  const key=`${sDir}-${sVol}-${sTime}`,recs=SMATRIX[key]||['bull_call_spread'];
+  const el=document.getElementById('recs-panel');el.style.display='block';
+  el.innerHTML=`<div style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.5rem">Recommended / 推荐策略:</div>`+recs.map(k=>`<button class="strat-btn${selStrat===k?' active':''}" style="margin-bottom:0.25rem" onclick="selectStrat('${k}')"><div style="font-weight:600;font-size:0.875rem;color:var(--fg)">${STRATS[k].name}</div><div style="font-size:0.6875rem;color:var(--muted-fg)">${STRATS[k].zh}</div></button>`).join('');
+}
+function buildStratGrid(){
+  const entries=Object.entries(STRATS).filter(([,s])=>stratFilter==='all'||s.cat===stratFilter);
+  document.getElementById('strat-grid').innerHTML=entries.map(([k,s])=>`<button class="strat-btn${selStrat===k?' active':''}" onclick="selectStrat('${k}')"><div style="font-weight:600;font-size:0.6875rem">${s.name}</div><div style="font-size:0.5625rem;color:var(--muted-fg)">${s.zh}</div><div class="font-m" style="font-size:0.5625rem;margin-top:0.25rem;color:${s.cat==='bullish'?'var(--profit)':s.cat==='bearish'?'var(--loss)':'var(--accent)'}">${s.cat}</div></button>`).join('');
+}
+function buildParamSliders(){
+  const el=document.getElementById('param-sliders');
+  el.innerHTML=[['Spot Price / 现价','sp',50,500,'$'],['Strike K1 / 行权价1','sk',50,500,'$'],['Strike K2 / 行权价2','sk2',50,500,'$'],['IV / 波动率','sIv',5,100,'','%'],['DTE / 到期天数','sDte',1,365,'','d']].map(([l,k,mn,mx,pre,suf])=>`<div style="margin-bottom:0.75rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem"><span style="font-size:0.6875rem;color:var(--muted-fg)">${l}</span><input type="number" class="auth-input font-m" style="width:5rem;padding:0.25rem 0.5rem;font-size:0.8125rem;text-align:right;font-weight:600;color:var(--primary)" value="${eval(k)}" min="${mn}" max="${mx}" onchange="${k}=Math.min(${mx},Math.max(${mn},+this.value));buildParamSliders();updateStrategyAll()"></div><input type="range" min="${mn}" max="${mx}" value="${eval(k)}" oninput="${k}=+this.value;buildParamSliders();updateStrategyAll()"></div>`).join('');
+}
+// Update both strategy detail (Premium K1/K2) AND payoff chart when params change
+function updateStrategyAll(){
+  if(selStrat&&STRATS[selStrat]){
+    const s=STRATS[selStrat];
+    const g1=calcGreeks(sp,sk,sIv,sDte),g2=calcGreeks(sp,sk2,sIv,sDte);
+    const el=document.getElementById('strat-detail');
+    el.innerHTML='<div class="card">'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:1rem"><div><h3 class="font-h" style="font-size:1.25rem;font-weight:700">'+s.name+'</h3><p style="font-size:0.75rem;color:var(--muted-fg)">'+s.zh+' · '+s.desc+'</p></div><span class="tag tag-'+(s.cat==='bullish'?'bull':s.cat==='bearish'?'bear':'vol')+'">'+s.cat+'</span></div>'
+      +'<div class="grid grid-3" style="gap:0.75rem;margin-bottom:0.75rem"><div class="metric" style="border-left:3px solid var(--profit)"><div class="metric-label">Max Profit / 最大收益</div><div class="metric-val" style="color:var(--profit)">'+s.maxP+'</div></div><div class="metric" style="border-left:3px solid var(--loss)"><div class="metric-label">Max Loss / 最大亏损</div><div class="metric-val" style="color:var(--loss)">'+s.maxL+'</div></div><div class="metric" style="border-left:3px solid var(--accent)"><div class="metric-label">Break-even / 盈亏平衡</div><div class="metric-val" style="color:var(--accent)">'+s.be+'</div></div></div>'
+      +'<div class="grid grid-2" style="gap:0.75rem;margin-bottom:1rem"><div class="metric" style="border-left:3px solid var(--primary);background:rgba(45,74,62,0.05)"><div class="metric-label">Premium K1 / 权利金 (Strike='+sk+')</div><div class="metric-val" style="color:var(--primary)">$'+g1.callPrice.toFixed(2)+' per share (=$'+(g1.callPrice*100).toFixed(0)+'/contract)</div></div><div class="metric" style="border-left:3px solid var(--purple);background:rgba(139,92,246,0.05)"><div class="metric-label">Premium K2 / 权利金 (Strike='+sk2+')</div><div class="metric-val" style="color:var(--purple)">$'+g2.callPrice.toFixed(2)+' per share (=$'+(g2.callPrice*100).toFixed(0)+'/contract)</div></div></div>'
+      +'<div class="info-box"><strong>Note / 说明:</strong> As an option buyer, max loss is limited to initial premium paid.<br>作为期权买方，最大亏损限于初始权利金支出。</div>'
+      +'<div style="margin-top:0.75rem"><div style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.25rem">Legs / 组合结构:</div><div style="display:flex;flex-wrap:wrap;gap:0.25rem">'+s.legs.map(function(l){return'<span class="font-m" style="padding:0.25rem 0.5rem;background:var(--secondary);font-size:0.625rem;border-radius:2px">'+l+'</span>'}).join('')+'</div></div></div>';
+  }
+  updatePayoff();
+}
+
+function selectStrat(k){
+  selStrat=k;buildStratGrid();getRecs();
+  const s=STRATS[k];
+  const g1=calcGreeks(sp,sk,sIv,sDte),g2=calcGreeks(sp,sk2,sIv,sDte);
+  document.getElementById('strat-empty').style.display='none';
+  document.getElementById('strat-detail').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:1rem"><div><h3 class="font-h" style="font-size:1.25rem;font-weight:700">${s.name}</h3><p style="font-size:0.75rem;color:var(--muted-fg)">${s.zh} · ${s.desc}</p></div><span class="tag tag-${s.cat==='bullish'?'bull':s.cat==='bearish'?'bear':'vol'}">${s.cat}</span></div><div class="grid grid-3" style="gap:0.75rem;margin-bottom:0.75rem"><div class="metric" style="border-left:3px solid var(--profit)"><div class="metric-label">Max Profit / 最大收益</div><div class="metric-val" style="color:var(--profit)">${s.maxP}</div></div><div class="metric" style="border-left:3px solid var(--loss)"><div class="metric-label">Max Loss / 最大亏损</div><div class="metric-val" style="color:var(--loss)">${s.maxL}</div></div><div class="metric" style="border-left:3px solid var(--accent)"><div class="metric-label">Break-even / 盈亏平衡</div><div class="metric-val" style="color:var(--accent)">${s.be}</div></div></div><div class="grid grid-2" style="gap:0.75rem;margin-bottom:1rem"><div class="metric" style="border-left:3px solid var(--primary);background:rgba(45,74,62,0.05)"><div class="metric-label">Premium K1 / 权利金 (Strike=${sk})</div><div class="metric-val" style="color:var(--primary)">$${g1.callPrice.toFixed(2)} per share (=$${(g1.callPrice*100).toFixed(0)}/contract)</div></div><div class="metric" style="border-left:3px solid var(--purple);background:rgba(139,92,246,0.05)"><div class="metric-label">Premium K2 / 权利金 (Strike=${sk2})</div><div class="metric-val" style="color:var(--purple)">$${g2.callPrice.toFixed(2)} per share (=$${(g2.callPrice*100).toFixed(0)}/contract)</div></div></div><div class="info-box"><strong>Note / 说明:</strong> As an option buyer, max loss is limited to initial premium paid.<br>作为期权买方，最大亏损限于初始权利金支出。</div><div style="margin-top:0.75rem"><div style="font-size:0.6875rem;color:var(--muted-fg);margin-bottom:0.25rem">Legs / 组合结构:</div><div style="display:flex;flex-wrap:wrap;gap:0.25rem">${s.legs.map(l=>`<span class="font-m" style="padding:0.25rem 0.5rem;background:var(--secondary);font-size:0.625rem;border-radius:2px">${l}</span>`).join('')}</div></div></div>`;
+  document.getElementById('payoff-section').style.display='block';
+  document.getElementById('scenario-section').style.display='block';
+  const pn=document.getElementById('payoff-strat-name');if(pn)pn.textContent=s.name+' ('+s.zh+')';
+  const pd=document.getElementById('payoff-strat-desc');if(pd)pd.textContent='This chart is generated based on the selected strategy / 此图基于所选策略及当前参数生成';
+  updatePayoff();
+}
+function calcPayoff(strat,pAtExp,sP,sK,sK2,prem,prem2){
+  switch(strat){
+    case'covered_call':return Math.min(pAtExp-sP+prem,sK-sP+prem);
+    case'protective_put':return Math.max(pAtExp-sP-prem,sK-sP-prem);
+    case'bull_call_spread':return Math.max(0,Math.min(pAtExp-sK,sK2-sK))-(prem-prem2);
+    case'bull_put_spread':return(prem-prem2)-Math.max(0,Math.min(sK2-pAtExp,sK2-sK));
+    case'bear_put_spread':return Math.max(0,Math.min(sK2-pAtExp,sK2-sK))-(prem-prem2);
+    case'bear_call_spread':return(prem2-prem)-Math.max(0,Math.min(pAtExp-sK,sK2-sK));
+    case'straddle':return Math.max(pAtExp-sK,0)+Math.max(sK-pAtExp,0)-(prem+prem2);
+    case'strangle':return Math.max(pAtExp-sK2,0)+Math.max(sK-pAtExp,0)-(prem+prem2);
+    case'butterfly':{const mid=(sK+sK2)/2;return Math.max(pAtExp-sK,0)-2*Math.max(pAtExp-mid,0)+Math.max(pAtExp-sK2,0)-prem}
+    case'collar':return Math.min(Math.max(pAtExp-sP,sK-sP),sK2-sP);
+    default:return Math.max(pAtExp-sK,0)-prem;
+  }
+}
+function updatePayoff(){
+  if(!selStrat)return;
+  const g1=calcGreeks(sp,sk,sIv,sDte),g2=calcGreeks(sp,sk2,sIv,sDte);
+  const prem=g1.callPrice,prem2=g2.callPrice;
+  const mn=sp*0.5,mx=sp*1.5,pts=[],cvPts=[];
+  // Calculate entry cost of strategy at current spot
+  const entryCost=calcStratCurrentVal(selStrat,sp,sp,sk,sk2,sIv,sDte);
+  for(let p=mn;p<=mx;p+=(mx-mn)/100){
+    pts.push({x:+p.toFixed(2),y:calcPayoff(selStrat,p,sp,sk,sk2,prem,prem2)});
+    // Current value P&L = current_val - entry_cost
+    const cv=calcStratCurrentVal(selStrat,p,sp,sk,sk2,sIv,sDte)-entryCost;
+    cvPts.push(cv);
+  }
+  drawPayoffChart(pts,cvPts,sp);
+  const rows=[-20,-10,-5,0,5,10,20].map(pct=>{const np=sp*(1+pct/100),pnl=calcPayoff(selStrat,np,sp,sk,sk2,prem,prem2);return{pct,price:np.toFixed(2),pnl:pnl.toFixed(2),pos:pnl>=0}});
+  document.getElementById('scenario-rows').innerHTML=rows.map(r=>`<div class="sc-bar ${r.pos?'pos':'neg'}"><span class="font-m" style="font-size:0.6875rem;color:var(--muted-fg);width:3rem">${r.pct>0?'+':''}${r.pct}%</span><span class="font-m" style="font-size:0.6875rem">$${r.price}</span><span class="font-m" style="font-size:0.6875rem;font-weight:600;color:${r.pos?'var(--profit)':'var(--loss)'}">${r.pos?'+':''}$${r.pnl}</span></div>`).join('');
+}
+// Calculate strategy's current total value at hypothetical price S
+function calcStratCurrentVal(strat,S,spotEntry,K1,K2,iv,dte){
+  const sig=iv/100,T=dte/365,mid=(K1+K2)/2;
+  function c(s,k){return bsCall(s,k,sig,T)}
+  function p(s,k){return bsPut(s,k,sig,T)}
+  switch(strat){
+    case'covered_call':return S-c(S,K1);
+    case'protective_put':return S+p(S,K1);
+    case'bull_call_spread':return c(S,K1)-c(S,K2);
+    case'bull_put_spread':return -p(S,K2)+p(S,K1);
+    case'bear_put_spread':return p(S,K2)-p(S,K1);
+    case'bear_call_spread':return -c(S,K1)+c(S,K2);
+    case'straddle':return c(S,K1)+p(S,K1);
+    case'strangle':return c(S,K2)+p(S,K1);
+    case'butterfly':return c(S,K1)-2*c(S,mid)+c(S,K2);
+    case'collar':return S+p(S,K1)-c(S,K2);
+    default:return c(S,K1);
+  }
+}
+function drawPayoffChart(pts,cvPts,spot){
+  const c=document.getElementById('chart-payoff'),ctx=c.getContext('2d');
+  const W=Math.max(c.parentElement.clientWidth-40,300),H=320;
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const ys=pts.map(p=>p.y),minY=Math.min(...ys)*1.1-1,maxY=Math.max(...ys)*1.1+1;
+  const pad={t:15,r:15,b:48,l:55},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  ctx.strokeStyle='#E5E3D8';ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText('$'+(maxY-(maxY-minY)*i/4).toFixed(1),pad.l-5,y+3)}
+  const zeroY=pad.t+ch*(1-(0-minY)/(maxY-minY));
+  ctx.strokeStyle='#1A1A1A';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,zeroY);ctx.lineTo(W-pad.r,zeroY);ctx.stroke();
+  const spotX=pad.l+cw*((spot-pts[0].x)/(pts[pts.length-1].x-pts[0].x));
+  ctx.strokeStyle='#D9984A';ctx.setLineDash([5,5]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(spotX,pad.t);ctx.lineTo(spotX,H-pad.b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#D9984A';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Spot',spotX,pad.t-3);
+  ctx.beginPath();ctx.strokeStyle='#5B7553';ctx.lineWidth=2.5;
+  pts.forEach((p,i)=>{const x=pad.l+cw*i/(pts.length-1),y=pad.t+ch*(1-(p.y-minY)/(maxY-minY));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.stroke();
+  // Purple dashed line: Current Value (before expiry)
+  if(cvPts&&cvPts.length===pts.length){
+    ctx.beginPath();ctx.strokeStyle='#8B5CF6';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+    cvPts.forEach((cv,i)=>{const x=pad.l+cw*i/(pts.length-1),y=pad.t+ch*(1-(cv-minY)/(maxY-minY));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.globalAlpha=0.08;ctx.fillStyle='#5B7553';ctx.beginPath();
+  pts.forEach((p,i)=>{const x=pad.l+cw*i/(pts.length-1),y=pad.t+ch*(1-(Math.max(p.y,0)-minY)/(maxY-minY));i===0?ctx.moveTo(x,zeroY):ctx.lineTo(x,y)});
+  ctx.lineTo(pad.l+cw,zeroY);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';
+  for(let i=0;i<pts.length;i+=20){ctx.fillText('$'+pts[i].x.toFixed(0),pad.l+cw*i/(pts.length-1),H-22)}
+  ctx.fillText('Underlying Price ($) / 标的价格',pad.l+cw/2,H-6);
+  ctx.save();ctx.translate(12,pad.t+ch/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('P&L ($) / 盈亏',0,0);ctx.restore();
+  // Store for hover - include current value data
+  c._chartData={pts:pts.map((p,i)=>({...p,cv:cvPts?cvPts[i]:null})),minY,maxY,pad,cw,ch,W,H};
+  setupChartHover(c,'payoff');
+}
+
+// ==================== GREEKS LAB ====================
+function buildGreeksSliders(){
+  const el=document.getElementById('greeks-sliders');
+  el.innerHTML=[['Underlying Price / 标的价格','gPrice',50,300,'$'],['Strike Price / 行权价','gStrike',50,300,'$'],['Implied Volatility / 隐含波动率','gVol',1,100,'','%'],['Days to Expiration / 到期天数','gDte',1,365,'','d']].map(([l,k,mn,mx,pre,suf])=>`<div style="margin-bottom:1rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.375rem"><span style="font-size:0.6875rem;color:var(--muted-fg);font-weight:500">${l}</span><input type="number" class="auth-input font-m" style="width:5.5rem;padding:0.25rem 0.5rem;font-size:0.8125rem;text-align:right;font-weight:700;color:var(--primary);background:rgba(45,74,62,0.1)" value="${eval(k)}" min="${mn}" max="${mx}" onchange="${k}=Math.min(${mx},Math.max(${mn},+this.value));buildGreeksSliders();updateGreeks();syncAmFromSliders();calcAm()"></div><input type="range" min="${mn}" max="${mx}" value="${eval(k)}" oninput="${k}=+this.value;buildGreeksSliders();updateGreeks();syncAmFromSliders();calcAm()"></div>`).join('');
+}
+function updateGreeks(){
+  const g=calcGreeks(gPrice,gStrike,gVol,gDte);
+  document.getElementById('theo-price').textContent='$'+g.callPrice.toFixed(2);
+  document.getElementById('theo-put').textContent='Put Price: $'+g.putPrice.toFixed(2);
+  const vals={Delta:g.delta,Gamma:g.gamma,Theta:g.theta,Vega:g.vega};
+  document.getElementById('greeks-cards').innerHTML=Object.entries(GREEKS_INFO).map(([k,info])=>`<div class="greek-card" style="border-left:3px solid ${info.color};margin-bottom:0.5rem"><div class="greek-header" onclick="this.nextElementSibling.classList.toggle('open')"><div style="display:flex;align-items:center;gap:0.5rem"><span class="font-m" style="font-size:1.125rem;font-weight:700;color:${info.color}">${info.g}</span><div><div style="font-size:0.6875rem;font-weight:600">${k}</div><div style="font-size:0.5625rem;color:var(--muted-fg)">${info.desc.slice(0,35)}...</div></div></div><span class="font-m" style="font-size:0.875rem;font-weight:700;color:${info.color}">${vals[k].toFixed(4)}</span></div><div class="greek-detail"><p>${info.detail}</p><p style="color:var(--fg);margin-top:0.25rem">${info.zh}</p></div></div>`).join('');
+  updateBSFormula(g);
+}
+function toggleBS(){const el=document.getElementById('bs-formula');el.style.display=el.style.display==='none'?'block':'none';document.getElementById('bs-toggle-btn').textContent=el.style.display==='none'?'Show BS Formula / 显示公式':'Hide Formula'}
+function updateBSFormula(g){
+  document.getElementById('bs-formula').innerHTML=`<div style="background:var(--bg);border:1px solid var(--muted);padding:1rem;border-radius:2px"><h5 style="font-weight:600;font-size:0.875rem;margin-bottom:0.75rem">Black-Scholes Model</h5><div class="font-m" style="font-size:0.6875rem;background:var(--card);border:1px solid var(--muted);padding:0.75rem;border-radius:2px;margin-bottom:0.75rem;line-height:1.8">C = S &middot; N(d1) - K &middot; e<sup>-rT</sup> &middot; N(d2)<br><br>d1 = [ln(S/K) + (r + &sigma;<sup>2</sup>/2) &middot; T] / (&sigma; &middot; &radic;T)<br>d2 = d1 - &sigma; &middot; &radic;T</div><div style="font-size:0.6875rem;color:var(--muted-fg);line-height:1.8"><div><strong style="color:var(--fg)">S</strong> = $${gPrice}, <strong style="color:var(--fg)">K</strong> = $${gStrike}, <strong style="color:var(--fg)">T</strong> = ${(gDte/365).toFixed(4)}y (${gDte}d), <strong style="color:var(--fg)">&sigma;</strong> = ${gVol}%, <strong style="color:var(--fg)">r</strong> = 5% (Risk-free rate / 无风险利率)</div><div style="margin-top:0.5rem;padding:0.5rem;background:rgba(45,74,62,0.05);border-radius:2px;font-size:0.625rem;color:var(--muted-fg);line-height:1.6"><strong style="color:var(--primary)">r = 5% 说明:</strong> 无风险利率 (Risk-free rate) 是 Black-Scholes 模型的标准输入参数，通常以美国国债收益率为基准。此参数适用于<strong>所有</strong>期权定价（Call/Put）和<strong>所有</strong>投资组合策略，并非某个特定策略独有。r 影响期权的时间价值折现，r 越高，Call 价格略增，Put 价格略减。<br><br><strong>English:</strong> The risk-free rate (r=5%) is a standard input for the Black-Scholes model, typically based on U.S. Treasury yields. This parameter applies to <strong>ALL</strong> option pricing (Call/Put) and <strong>ALL</strong> portfolio strategies — it is not specific to any particular strategy. A higher r slightly increases Call prices and slightly decreases Put prices through the time-value discounting mechanism.</div><div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--muted)"><strong style="color:var(--fg)">Calculated:</strong> d1 = <span class="font-m" style="color:var(--primary)">${g.d1.toFixed(4)}</span>, d2 = <span class="font-m" style="color:var(--primary)">${g.d2.toFixed(4)}</span></div></div></div>`;
+}
+
+// ==================== AMERICAN CALC (STRATEGY-LINKED) ====================
+function setAmType(t){amType=t;document.getElementById('am-call').className='btn'+(t==='call'?' active':'');document.getElementById('am-put').className='btn'+(t==='put'?' active':'');calcAm()}
+
+function calcAm(){
+  const S=+document.getElementById('am-spot').value,K=+document.getElementById('am-strike').value;
+  const iv=+document.getElementById('am-iv').value,dte=+document.getElementById('am-dte').value;
+  const K2=+document.getElementById('am-strike2').value||Math.round(K*1.1);
+  const sig=iv/100,T=dte/365;
+  const isStrat=selStrat&&STRATS[selStrat];
+
+  if(isStrat){
+    // Strategy mode: calculate total EU and AM values
+    const euTotal=stratOptionValue(selStrat,S,K,K2,iv,dte,false);
+    const amTotal=stratOptionValue(selStrat,S,K,K2,iv,dte,true);
+    const diff=amTotal-euTotal;
+    const absDiff=Math.abs(diff);
+
+    document.getElementById('am-results').innerHTML=`
+      <div class="metric" style="border-left:3px solid var(--eu-red);background:rgba(220,38,38,0.05)"><div class="metric-label" style="color:var(--eu-red)">EUROPEAN / 欧式 (仅到期行权)</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--eu-red)">$${euTotal.toFixed(4)}</div></div>
+      <div class="metric" style="border-left:3px solid var(--am-green);background:rgba(22,163,74,0.05)"><div class="metric-label" style="color:var(--am-green)">AMERICAN / 美式 (可提前行权)</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--am-green)">$${amTotal.toFixed(4)}</div></div>
+      <div class="metric" style="border-left:3px solid var(--purple);background:rgba(139,92,246,0.05)"><div class="metric-label">Difference / 差额</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--purple)">$${absDiff.toFixed(4)}</div><div style="font-size:0.5625rem;color:var(--muted-fg);margin-top:0.125rem">${diff>0.001?'美式更贵/American costs more':diff<-0.001?'欧式更贵/European costs more':'几乎相同/Nearly identical'}</div></div>`;
+    document.getElementById('am-chart-title').textContent=STRATS[selStrat].name+' — Pricing Comparison';
+    // Show strategy explanation
+    const explainData=STRAT_EU_AM[selStrat];
+    document.getElementById('am-explain').innerHTML=`<strong style="color:var(--fg)">Strategy Analysis / 策略分析:</strong><br><br>${explainData?explainData.zh:''}${explainData?'<br><br><span style="font-style:italic;opacity:0.8">'+explainData.en+'</span>':''}`;
+    // Profitability analysis
+    const profitEl=document.getElementById('strat-profit-analysis');
+    profitEl.style.display='block';
+    const betterType=diff>0.001?'American/美式':diff<-0.001?'European/欧式':'Equal/相同';
+    const pctDiff=euTotal!==0?((absDiff/Math.abs(euTotal))*100).toFixed(2):'0';
+    profitEl.innerHTML=`<div class="card" style="border-left:3px solid ${diff>0.001?'var(--am-green)':diff<-0.001?'var(--eu-red)':'var(--accent)'}"><h4 style="font-weight:600;font-size:0.875rem;margin-bottom:0.75rem">Profitability Analysis / 获利分析</h4><div class="grid grid-2" style="gap:0.75rem;margin-bottom:0.75rem"><div class="metric"><div class="metric-label">More Valuable Type / 更有价值的类型</div><div class="metric-val" style="font-size:0.875rem;color:${diff>0.001?'var(--am-green)':'var(--eu-red)'}">${betterType}</div></div><div class="metric"><div class="metric-label">Price Difference / 价差比例</div><div class="metric-val" style="font-size:0.875rem;color:var(--purple)">${pctDiff}%</div></div></div><div class="info-box"><strong style="color:var(--fg)">Key Insight / 关键洞察:</strong><br>${getKeyInsight(selStrat,diff,euTotal,amTotal)}</div></div>`;
+    drawAmChartStrategy(S,K,K2,iv,dte);
+  }else{
+    // Basic mode: single option
+    const euP=amType==='put'?bsPut(S,K,sig,T):bsCall(S,K,sig,T);
+    const amP=amBinomial(S,K,dte,iv,amType);
+    document.getElementById('am-results').innerHTML=`
+      <div class="metric" style="border-left:3px solid var(--eu-red);background:rgba(220,38,38,0.05)"><div class="metric-label" style="color:var(--eu-red)">EUROPEAN / 欧式</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--eu-red)">$${euP.toFixed(2)}</div></div>
+      <div class="metric" style="border-left:3px solid var(--am-green);background:rgba(22,163,74,0.05)"><div class="metric-label" style="color:var(--am-green)">AMERICAN / 美式</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--am-green)">$${amP.toFixed(2)}</div></div>
+      <div class="metric" style="border-left:3px solid var(--purple);background:rgba(139,92,246,0.05)"><div class="metric-label">Early Exercise Premium / 提前行权溢价</div><div class="metric-val font-m" style="font-size:1.125rem;color:var(--purple)">$${Math.max(0,amP-euP).toFixed(2)}</div></div>`;
+    document.getElementById('am-chart-title').textContent=(amType==='call'?'Call':'Put')+' Option Pricing Comparison';
+    document.getElementById('am-explain').innerHTML=`<strong style="color:var(--fg)">Chart Explanation / 图表说明:</strong><br><span style="color:var(--blue);font-weight:600">Blue solid</span> = Intrinsic value at expiry / 到期收益<br><span style="color:var(--eu-red);font-weight:600">Red dashed</span> = European option current value (DTE=${dte}, IV=${iv}%) / 欧式期权当前价值<br><span style="color:var(--am-green);font-weight:600">Green solid</span> = American option value (includes early exercise premium) / 美式期权价值<br><br>${amType==='put'?'<strong>美式认沽>=欧式认沽</strong>，深度实值时差异最大。美式Put可以在标的价格远低于行权价时立即行权获利，而欧式必须等到到期日。<br>American put >= European put. Deep ITM puts show the largest difference.':'<strong>对于无股息股票，美式认购≈欧式</strong>。因为提前行权Call会放弃时间价值，所以一般不划算。<br>For non-dividend stocks, American call ≈ European call (early exercise forfeits time value).'}`;
+    document.getElementById('strat-profit-analysis').style.display='none';
+    drawAmChartBasic(S,K,iv,dte);
+  }
+}
+
+function getKeyInsight(strat,diff,euVal,amVal){
+  const callBased=['covered_call','bull_call_spread','bear_call_spread','butterfly'];
+  const putBased=['bear_put_spread','bull_put_spread'];
+  const mixed=['protective_put','straddle','strangle','collar'];
+  if(callBased.includes(strat))return '该策略主要由Call期权组成。对于无股息股票，提前行权Call通常不划算（会放弃时间价值），因此欧式和美式价格几乎相同。<br>This strategy is primarily call-based. Early exercise of calls forfeits time value, so European and American prices are nearly identical for non-dividend stocks.';
+  if(putBased.includes(strat))return `该策略包含Put期权，美式Put有提前行权溢价。当标的价格远低于行权价（深度实值）时，美式Put可以立即行权获利$${Math.abs(diff).toFixed(4)}更多。<br>This strategy contains puts with early exercise premium. Deep ITM American puts can be exercised immediately for $${Math.abs(diff).toFixed(4)} additional value.`;
+  return `该策略同时包含Call和Put期权。Put部分的提前行权溢价使美式版本价值差异为$${Math.abs(diff).toFixed(4)}。在实际交易中，大多数场内期权为美式。<br>This strategy contains both calls and puts. The put early exercise premium creates a $${Math.abs(diff).toFixed(4)} difference. In practice, most listed options are American-style.`;
+}
+
+function drawAmChartBasic(S,K,iv,dte){
+  const c=document.getElementById('chart-am'),ctx=c.getContext('2d');
+  const W=Math.max(c.parentElement.clientWidth-20,300),H=280;
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const sig=iv/100,T=dte/365,mn=K*0.5,mx=K*1.5;
+  const pts=[];for(let s=mn;s<=mx;s+=(mx-mn)/80){
+    const eu=amType==='put'?bsPut(s,K,sig,T):bsCall(s,K,sig,T);
+    const am=amBinomial(s,K,dte,iv,amType);
+    const intr=amType==='put'?Math.max(K-s,0):Math.max(s-K,0);
+    pts.push({x:s,eu,am,intr});
+  }
+  const allY=[...pts.map(p=>p.eu),...pts.map(p=>p.am),...pts.map(p=>p.intr)];
+  const minY=Math.min(0,...allY.map(v=>v*-0.1)),maxY=Math.max(...allY)*1.15+1;
+  drawAmChartCommon(ctx,W,H,pts,K,mn,mx,minY,maxY,c);
+}
+
+function drawAmChartStrategy(S,K1,K2,iv,dte){
+  const c=document.getElementById('chart-am'),ctx=c.getContext('2d');
+  const W=Math.max(c.parentElement.clientWidth-20,300),H=280;
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const mn=Math.min(K1,K2)*0.5,mx=Math.max(K1,K2)*1.5;
+  const pts=[];for(let s=mn;s<=mx;s+=(mx-mn)/80){
+    const eu=stratOptionValue(selStrat,s,K1,K2,iv,dte,false);
+    const am=stratOptionValue(selStrat,s,K1,K2,iv,dte,true);
+    const intr=stratIntrinsic(selStrat,s,K1,K2);
+    pts.push({x:s,eu,am,intr});
+  }
+  const allY=[...pts.map(p=>p.eu),...pts.map(p=>p.am),...pts.map(p=>p.intr)];
+  const minY=Math.min(...allY)*1.1-0.5,maxY=Math.max(...allY)*1.1+0.5;
+  const midK=(K1+K2)/2;
+  drawAmChartCommon(ctx,W,H,pts,midK,mn,mx,minY,maxY,c);
+}
+
+function drawAmChartCommon(ctx,W,H,pts,strikeRef,mn,mx,minY,maxY,canvasEl){
+  const pad={t:10,r:10,b:46,l:55},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  ctx.strokeStyle='#E5E3D8';ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText((maxY-(maxY-minY)*i/4).toFixed(1),pad.l-5,y+3)}
+  // Strike line
+  const kx=pad.l+cw*((strikeRef-mn)/(mx-mn));
+  ctx.strokeStyle='#6B6A61';ctx.setLineDash([5,5]);ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(kx,pad.t);ctx.lineTo(kx,H-pad.b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Strike',kx,pad.t-2);
+  // Zero line if range crosses zero
+  if(minY<0&&maxY>0){
+    const zeroY=pad.t+ch*(1-(0-minY)/(maxY-minY));
+    ctx.strokeStyle='#999';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(pad.l,zeroY);ctx.lineTo(W-pad.r,zeroY);ctx.stroke();
+  }
+  function drawLine(key,color,dash,width){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width||2;if(dash)ctx.setLineDash([6,3]);else ctx.setLineDash([]);
+    pts.forEach((p,i)=>{const x=pad.l+cw*i/(pts.length-1),y=pad.t+ch*(1-(p[key]-minY)/(maxY-minY));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  // Draw order: Blue first, then Green, then Red dashed ON TOP (so it's always visible)
+  drawLine('intr','#3B82F6',false,2.5);
+  drawLine('am','#16A34A',false,2.5);
+  drawLine('eu','#DC2626',true,2.5);
+  // X labels
+  ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';
+  for(let i=0;i<pts.length;i+=16){ctx.fillText('$'+pts[i].x.toFixed(0),pad.l+cw*i/(pts.length-1),H-24)}
+  ctx.fillText('Underlying Price ($) / 标的价格',pad.l+cw/2,H-8);
+  ctx.save();ctx.translate(12,pad.t+ch/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Option Value ($) / 期权价值',0,0);ctx.restore();
+  // Store data for hover
+  if(canvasEl){
+    canvasEl._chartData={pts,minY,maxY,pad,cw,ch,W,H,lines:[{key:'intr',label:'At Expiry/到期',color:'#3B82F6'},{key:'eu',label:'European/欧式',color:'#DC2626'},{key:'am',label:'American/美式',color:'#16A34A'}]};
+    setupChartHover(canvasEl,'am');
+  }
+}
+
+// ==================== OPTIONS 101 ====================
+const EDU_SECTIONS=["What is an Option / 什么是期权","Call vs Put","Key Terms / 核心术语","ITM / ATM / OTM","Greeks Overview / Greeks 速览","P&L Practice / P&L 练习","Quiz / 实战演练"];
+function buildEduTabs(){document.getElementById('edu-tabs').innerHTML=EDU_SECTIONS.map((s,i)=>`<button class="btn btn-sm${eduIdx===i?' active':''}" onclick="showEduSection(${i})" style="white-space:nowrap">${s}</button>`).join('')}
+function showEduSection(i){eduIdx=i;buildEduTabs();document.getElementById('edu-progress').textContent=`${i+1} / ${EDU_SECTIONS.length}`;document.getElementById('edu-prev').style.opacity=i===0?'0.3':'1';document.getElementById('edu-next').style.opacity=i===6?'0.3':'1';
+  const el=document.getElementById('edu-content');
+  if(i===0)el.innerHTML=`<p style="font-size:0.875rem;margin-bottom:0.5rem">期权（Option）是一种金融合约，赋予持有人在特定日期前以约定价格<strong>买入或卖出</strong>标的资产的<strong style="color:var(--primary)">权利，但不是义务</strong>。</p><p style="color:var(--muted-fg);font-size:0.875rem;font-style:italic;margin-bottom:1.5rem">An option is a financial contract giving the holder the <strong>right, but not the obligation</strong>, to buy or sell an asset at a set price before a certain date.</p><div class="grid grid-2" style="gap:1rem"><div style="border-left:2px solid var(--profit);padding:1rem;background:rgba(91,117,83,0.05);border-radius:0 2px 2px 0"><h5 style="color:var(--profit);font-weight:700;font-size:0.875rem;margin-bottom:0.25rem">Buyer / 买方</h5><p style="font-size:0.75rem;color:var(--muted-fg)">Pays premium for the right / 支付权利金获得权利<br>Right but no obligation / 有权但无义务<br>Max loss = Premium / 最大亏损=权利金</p></div><div style="border-left:2px solid var(--loss);padding:1rem;background:rgba(192,90,65,0.05);border-radius:0 2px 2px 0"><h5 style="color:var(--loss);font-weight:700;font-size:0.875rem;margin-bottom:0.25rem">Seller / 卖方</h5><p style="font-size:0.75rem;color:var(--muted-fg)">Collects premium, takes obligation / 收取权利金承担义务<br>Must deliver if exercised / 必须履约<br>Higher risk / 风险较高</p></div></div>`;
+  else if(i===1)el.innerHTML=`<div class="grid grid-2" style="gap:1rem"><div style="border:1px solid rgba(91,117,83,0.3);padding:1.25rem;background:rgba(91,117,83,0.05);border-radius:2px"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem"><span style="width:1.75rem;height:1.75rem;background:rgba(91,117,83,0.2);display:flex;align-items:center;justify-content:center;color:var(--profit);font-weight:700;border-radius:2px">C</span><div style="font-weight:700;font-size:0.875rem;color:var(--profit)">Call / 认购期权</div></div><ul style="font-size:0.75rem;color:var(--muted-fg);list-style:none;line-height:2"><li>&#8226; Bullish outlook / 预期上涨</li><li>&#8226; Right to buy at strike / 以行权价买入</li><li>&#8226; Profit with rising price / 涨越多赚越多</li><li>&#8226; Max loss = Premium</li></ul></div><div style="border:1px solid rgba(192,90,65,0.3);padding:1.25rem;background:rgba(192,90,65,0.05);border-radius:2px"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem"><span style="width:1.75rem;height:1.75rem;background:rgba(192,90,65,0.2);display:flex;align-items:center;justify-content:center;color:var(--loss);font-weight:700;border-radius:2px">P</span><div style="font-weight:700;font-size:0.875rem;color:var(--loss)">Put / 认沽期权</div></div><ul style="font-size:0.75rem;color:var(--muted-fg);list-style:none;line-height:2"><li>&#8226; Bearish outlook / 预期下跌</li><li>&#8226; Right to sell at strike / 以行权价卖出</li><li>&#8226; Profit with falling price / 跌越多赚越多</li><li>&#8226; Max loss = Premium</li></ul></div></div>`;
+  else if(i===2)el.innerHTML=`<div class="grid grid-2" style="gap:0.75rem">${[["Strike Price / 行权价","合约约定价格 / Agreed price","var(--primary)"],["Expiration / 到期日","到期失效日期 / Expiry date","var(--blue)"],["Premium / 权利金","购买费用 / Cost to buy","var(--profit)"],["Intrinsic Value / 内在价值","立即行权价值 / Immediate exercise value","var(--accent)"],["Time Value / 时间价值","超出内在价值溢价 / Above intrinsic","var(--loss)"],["IV / 隐含波动率","市场波动预期 / Expected volatility","var(--purple)"],["DTE / 到期天数","距到期天数 / Days to expiry","var(--blue)"],["Underlying / 标的价格","基于股票市价 / Stock price","var(--profit)"]].map(([t,d,c])=>`<div style="padding:0.75rem;background:var(--bg);border-left:3px solid ${c};border-radius:0 2px 2px 0"><div style="font-weight:600;font-size:0.75rem;color:${c}">${t}</div><div style="font-size:0.625rem;color:var(--muted-fg);margin-top:0.125rem">${d}</div></div>`).join('')}</div>`;
+  else if(i===3)el.innerHTML=`<div style="display:flex;flex-direction:column;gap:0.75rem">${[["ITM / 实值 In-The-Money","Stock &gt; Strike (Call) / Stock &lt; Strike (Put)","Has intrinsic value / 有内在价值","var(--profit)"],["ATM / 平值 At-The-Money","Stock ≈ Strike","Highest time value, Delta~0.5 / 时间价值最高","var(--accent)"],["OTM / 虚值 Out-of-Money","Stock &lt; Strike (Call) / Stock &gt; Strike (Put)","Only time value / 仅有时间价值","var(--loss)"]].map(([l,cond,note,c])=>`<div style="border:1px solid ${c}30;padding:1rem;background:${c}08;border-radius:2px"><div style="font-weight:700;font-size:0.875rem;color:${c};margin-bottom:0.375rem">${l}</div><div style="font-size:0.75rem;color:var(--fg);margin-bottom:0.25rem">${cond}</div><div style="font-size:0.6875rem;font-style:italic;color:var(--muted-fg)">${note}</div></div>`).join('')}</div>`;
+  else if(i===4)el.innerHTML=`<div class="grid grid-3" style="gap:0.75rem">${[["\u0394","Delta","#3B82F6","价格变$1时期权变动","Per $1 move"],["\u0393","Gamma","#8B5CF6","Delta变化率","Rate of Delta change"],["\u0398","Theta","#EF4444","每天时间衰减","Daily time decay"],["\u03BD","Vega","#F59E0B","IV变1%影响","Per 1% IV change"],["\u03C1","Rho","#5B7553","利率变1%影响","Per 1% rate change"]].map(([s,n,c,z,e])=>`<div style="text-align:center;padding:1rem;border:1px solid ${c}30;background:${c}08;border-radius:2px"><div class="font-m" style="font-size:1.5rem;font-weight:700;color:${c}">${s}</div><div style="font-weight:700;font-size:0.75rem;color:${c};margin:0.25rem 0">${n}</div><div style="font-size:0.5625rem;color:var(--muted-fg)">${z}</div><div style="font-size:0.5625rem;color:var(--muted-fg);font-style:italic">${e}</div></div>`).join('')}</div>`;
+  else if(i===5){el.innerHTML=`<h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">P&L Scenario Calculator / P&L 情景计算器</h4><div class="grid grid-5" style="gap:0.75rem;margin-bottom:1rem"><div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Type</label><select class="auth-input" id="pnl-type" style="padding:0.5rem"><option value="call">Call</option><option value="put">Put</option></select></div><div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Spot $<span id="pnl-s-v">100</span></label><input type="range" min="50" max="300" value="100" id="pnl-s" oninput="document.getElementById('pnl-s-v').textContent=this.value"></div><div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">Strike $<span id="pnl-k-v">105</span></label><input type="range" min="50" max="300" value="105" id="pnl-k" oninput="document.getElementById('pnl-k-v').textContent=this.value"></div><div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">IV <span id="pnl-iv-v">25</span>%</label><input type="range" min="5" max="100" value="25" id="pnl-iv" oninput="document.getElementById('pnl-iv-v').textContent=this.value"></div><div><label style="font-size:0.6875rem;color:var(--muted-fg);display:block;margin-bottom:0.25rem">DTE <span id="pnl-d-v">30</span>d</label><input type="range" min="1" max="180" value="30" id="pnl-d" oninput="document.getElementById('pnl-d-v').textContent=this.value"></div></div><button class="auth-btn" style="background:var(--accent);width:auto;padding:0.5rem 1.5rem" onclick="calcPnL()">Calculate / 计算</button><div id="pnl-result" style="margin-top:1rem"></div>`}
+  else if(i===6){renderQuiz()}
+}
+function eduNav(dir){const n=eduIdx+dir;if(n>=0&&n<7)showEduSection(n)}
+function calcPnL(){
+  const s=+document.getElementById('pnl-s').value,k=+document.getElementById('pnl-k').value;
+  const iv=+document.getElementById('pnl-iv').value,d=+document.getElementById('pnl-d').value;
+  const ot=document.getElementById('pnl-type').value,g=calcGreeks(s,k,iv,d);
+  const T=d/365,putVal=Math.max(g.callPrice-s+k*Math.exp(-0.05*T),0);
+  const prem=ot==='call'?g.callPrice:putVal,be=ot==='call'?k+prem:k-prem;
+  const scs=[0.8,0.85,0.9,0.95,1,1.05,1.1,1.15,1.2].map(m=>{const sp2=s*m,pnl=ot==='call'?Math.max(sp2-k,0)-prem:Math.max(k-sp2,0)-prem;return{pct:Math.round((m-1)*100),sp:sp2.toFixed(0),pnl,pnlC:(pnl*100).toFixed(2)}});
+  const sig2=iv/100,T2=d/365,d1v=(Math.log(s/k)+(0.05+0.5*sig2*sig2)*T2)/(sig2*Math.sqrt(T2)),d2v=d1v-sig2*Math.sqrt(T2);
+  document.getElementById('pnl-result').innerHTML=`<div style="display:flex;gap:1.5rem;margin-bottom:0.75rem;font-size:0.8125rem;flex-wrap:wrap"><span style="color:var(--muted-fg)">Premium / 权利金: <strong class="font-m" style="color:var(--primary)">$${prem.toFixed(2)}</strong></span><span style="color:var(--muted-fg)">Break-even / 盈亏平衡: <strong class="font-m" style="color:var(--accent)">$${be.toFixed(2)}</strong></span></div><div style="background:var(--bg);border:1px solid var(--muted);padding:0.75rem;border-radius:2px;margin-bottom:0.75rem;font-size:0.6875rem;color:var(--muted-fg);line-height:1.8"><strong style="color:var(--fg)">Calculation / 计算过程 (Black-Scholes):</strong><br>S=$${s}, K=$${k}, σ=${iv}%, T=${d}d/${(T2).toFixed(4)}y, r=5%<br>d1 = [ln(S/K)+(r+σ²/2)·T] / (σ·√T) = <span class="font-m" style="color:var(--primary)">${d1v.toFixed(4)}</span><br>d2 = d1 - σ·√T = <span class="font-m" style="color:var(--primary)">${d2v.toFixed(4)}</span><br>${ot==='call'?'Call = S·N(d1) - K·e<sup>-rT</sup>·N(d2)':'Put = K·e<sup>-rT</sup>·N(-d2) - S·N(-d1)'} = <strong style="color:var(--primary)">$${prem.toFixed(4)}</strong></div><div class="sc-bar" style="background:var(--secondary);border-left:none;margin-bottom:0.25rem;font-weight:600"><span class="font-m" style="font-size:0.625rem;color:var(--muted-fg);width:2.5rem">Change/涨跌</span><span class="font-m" style="font-size:0.625rem;color:var(--muted-fg)">Expiry Price/到期价格</span><span class="font-m" style="font-size:0.625rem;color:var(--muted-fg)">P&L/盈亏 (per contract)</span></div><div style="display:flex;flex-direction:column;gap:0.125rem">${scs.map(sc=>`<div class="sc-bar ${sc.pnl>=0?'pos':'neg'}"><span class="font-m" style="font-size:0.6875rem;color:var(--muted-fg);width:2.5rem">${sc.pct>0?'+':''}${sc.pct}%</span><span class="font-m" style="font-size:0.6875rem">$${sc.sp}</span><span class="font-m" style="font-size:0.6875rem;font-weight:600;color:${sc.pnl>=0?'var(--profit)':'var(--loss)'}">${sc.pnl>=0?'+':'-'}$${Math.abs(sc.pnlC)}</span></div>`).join('')}</div><p style="font-size:0.5625rem;color:var(--muted-fg);margin-top:0.375rem">* 1 Contract = 100 Shares / 1合约 = 100股</p><div style="margin-top:0.75rem;padding:0.75rem;background:rgba(217,152,74,0.06);border:1px solid rgba(217,152,74,0.2);border-radius:2px;font-size:0.6875rem;color:var(--muted-fg);line-height:1.7"><strong style="color:var(--accent)">P&L Explanation / 盈亏说明:</strong><br>${ot==='call'?'<strong>Call 认购期权:</strong> 当到期价格 &lt; 行权价 K=$'+k+' 时，期权到期无价值（Out-of-Money），亏损 = 全部权利金 $'+prem.toFixed(2)+'/share × 100 = <span style="color:var(--loss)">-$'+(prem*100).toFixed(2)+'</span>。只有当到期价格 &gt; $'+(k+prem).toFixed(2)+' (K+Premium) 时才开始盈利。<br><br><strong>English:</strong> When expiry price &lt; Strike K=$'+k+', the Call option expires worthless (Out-of-The-Money). Your loss = entire premium paid = $'+prem.toFixed(2)+'/share × 100 shares = <span style="color:var(--loss)">-$'+(prem*100).toFixed(2)+'</span> per contract. This is why all scenarios below K show the same loss. Profit begins only when expiry price &gt; $'+(k+prem).toFixed(2)+' (Strike + Premium = breakeven point). Above breakeven, P&L = (Expiry Price - K - Premium) × 100.':'<strong>Put 认沽期权:</strong> 当到期价格 &gt; 行权价 K=$'+k+' 时，期权到期无价值（Out-of-Money），亏损 = 全部权利金 $'+prem.toFixed(2)+'/share × 100 = <span style="color:var(--loss)">-$'+(prem*100).toFixed(2)+'</span>。只有当到期价格 &lt; $'+(k-prem).toFixed(2)+' (K-Premium) 时才开始盈利。<br><br><strong>English:</strong> When expiry price &gt; Strike K=$'+k+', the Put option expires worthless (Out-of-The-Money). Your loss = entire premium paid = $'+prem.toFixed(2)+'/share × 100 shares = <span style="color:var(--loss)">-$'+(prem*100).toFixed(2)+'</span> per contract. This is why all scenarios above K show the same loss. Profit begins only when expiry price &lt; $'+(k-prem).toFixed(2)+' (Strike - Premium = breakeven point). Below breakeven, P&L = (K - Expiry Price - Premium) × 100.'}</div>`;
+}
+function renderQuiz(){
+  const el=document.getElementById('edu-content');
+  const allDone=quizAnswers.every(a=>a!==null),score=allDone?quizAnswers.filter((a,i)=>a===QUIZ[i].c).length:0;
+  let h=`<h4 style="font-weight:600;font-size:0.875rem;margin-bottom:1rem">Mini Quiz / 小测验</h4><div style="display:flex;flex-direction:column;gap:1rem">`;
+  QUIZ.forEach((q,qi)=>{
+    const ans=quizAnswers[qi]!==null,ok=ans&&quizAnswers[qi]===q.c;
+    h+=`<div style="border:1px solid ${ans?(ok?'rgba(91,117,83,0.3)':'rgba(192,90,65,0.3)'):'var(--border)'};padding:1rem;border-radius:2px"><div style="font-size:0.75rem;margin-bottom:0.5rem"><span class="font-m" style="color:var(--muted-fg)">Q${qi+1}.</span> <strong>${q.q}</strong><br><span style="color:var(--muted-fg);font-style:italic">${q.en}</span></div><div class="grid grid-2" style="gap:0.25rem">${q.opts.map((o,oi)=>{let cls='quiz-opt'+(ans?' answered':'');if(ans&&oi===q.c)cls+=' correct';else if(ans&&oi===quizAnswers[qi])cls+=' wrong';return`<button class="${cls}" onclick="quizPick(${qi},${oi})"><span class="font-m" style="font-size:0.5625rem;opacity:0.5">${'ABCD'[oi]}.</span><span style="flex:1">${o}</span>${ans&&oi===q.c?'&#10003;':''}${ans&&oi===quizAnswers[qi]&&oi!==q.c?'&#10007;':''}</button>`}).join('')}</div>${ans?`<div style="margin-top:0.5rem;padding:0.5rem 0.625rem;font-size:0.6875rem;border-left:2px solid ${ok?'var(--profit)':'var(--accent)'};background:var(--bg);border-radius:0 2px 2px 0">${q.ex}</div>`:''}</div>`;
+  });
+  h+=`</div>`;
+  if(allDone)h+=`<div style="margin-top:1rem;padding:1rem;border:1px solid ${score>=4?'rgba(91,117,83,0.3)':'rgba(217,152,74,0.3)'};background:${score>=4?'rgba(91,117,83,0.05)':'rgba(217,152,74,0.05)'};border-radius:2px;display:flex;align-items:center;justify-content:space-between"><div style="font-weight:700;font-size:1.125rem;color:${score>=4?'var(--profit)':'var(--accent)'}">${score}/${QUIZ.length} ${score>=4?'Excellent! / 优秀!':'Keep Learning! / 继续加油!'}</div><button class="btn" onclick="quizAnswers=Array(${QUIZ.length}).fill(null);renderQuiz()">Retry / 重试</button></div>`;
+  el.innerHTML=h;
+}
+function quizPick(qi,oi){if(quizAnswers[qi]!==null)return;quizAnswers[qi]=oi;renderQuiz()}
+
+// ==================== EXTERNAL LINKS ====================
+function buildExtLinks(){document.getElementById('ext-links').innerHTML=EXT_LINKS.map(l=>`<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="ext-link"><span style="color:var(--muted-fg);flex-shrink:0;font-size:0.75rem">&#8599;</span><div><div style="font-size:0.6875rem;font-weight:600">${l.name}</div><div style="font-size:0.5625rem;color:var(--muted-fg)">${l.desc}</div></div></a>`).join('')}
+
+// ==================== HELPERS ====================
+function fmtVol(v){if(v>=1e9)return(v/1e9).toFixed(1)+'B';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=1e3)return(v/1e3).toFixed(1)+'K';return v}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h)+s.charCodeAt(i);return Math.abs(h)}
+
+// ==================== CHART HOVER TOOLTIP SYSTEM ====================
+let tooltipEl=null;
+function getTooltip(){
+  if(!tooltipEl){
+    tooltipEl=document.createElement('div');
+    tooltipEl.style.cssText='position:fixed;pointer-events:none;background:rgba(26,26,26,0.92);color:#fff;font-family:IBM Plex Mono,monospace;font-size:11px;padding:8px 12px;border-radius:4px;z-index:9999;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.2);line-height:1.6;max-width:260px';
+    document.body.appendChild(tooltipEl);
+  }
+  return tooltipEl;
+}
+function setupChartHover(canvas,type){
+  if(canvas._hoverBound)return;
+  canvas._hoverBound=true;
+  canvas.style.cursor='crosshair';
+  canvas.addEventListener('mousemove',function(e){
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    const d=canvas._chartData;if(!d)return;
+    const tip=getTooltip();
+    if(type==='price'){
+      const {data,prices,minP,maxP,pad,cw,ch}=d;
+      const relX=(mx-pad.l)/cw;
+      if(relX<0||relX>1){tip.style.display='none';return}
+      const idx=Math.round(relX*(prices.length-1));
+      if(idx<0||idx>=data.length){tip.style.display='none';return}
+      const pt=data[idx];
+      tip.innerHTML=`<div style="color:#D9984A;font-weight:600;margin-bottom:2px">${pt.date}</div>Close: <span style="color:#5B7553">$${pt.close.toFixed(2)}</span><br>Open: $${pt.open.toFixed(2)}<br>High: <span style="color:#5B7553">$${pt.high.toFixed(2)}</span><br>Low: <span style="color:#C05A41">$${pt.low.toFixed(2)}</span><br>Vol: ${fmtVol(pt.volume)}<br>IV: ${pt.vol}%`;
+      tip.style.display='block';
+      var tipW=tip.offsetWidth||180;
+      tip.style.left=(e.clientX>window.innerWidth/2?(e.clientX-tipW-12):(e.clientX+12))+'px';
+      tip.style.top=Math.max(5,e.clientY-tip.offsetHeight/2)+'px';
+      // Draw crosshair
+      redrawWithCrosshair(canvas,type,idx);
+    }else if(type==='am'){
+      const {pts,minY,maxY,pad,cw,ch,lines}=d;
+      const relX=(mx-pad.l)/cw;
+      if(relX<0||relX>1){tip.style.display='none';redrawWithCrosshair(canvas,type,-1);return}
+      const idx=Math.round(relX*(pts.length-1));
+      if(idx<0||idx>=pts.length){tip.style.display='none';return}
+      const pt=pts[idx];
+      let html=`<div style="color:#D9984A;font-weight:600;margin-bottom:2px">Price: $${pt.x.toFixed(2)}</div>`;
+      lines.forEach(l=>{
+        html+=`<span style="color:${l.color}">${l.label}</span>: $${pt[l.key].toFixed(4)}<br>`;
+      });
+      if(pt.am!==undefined&&pt.eu!==undefined){
+        const diff=pt.am-pt.eu;
+        html+=`<span style="color:#8B5CF6">Diff/差额</span>: $${diff.toFixed(4)}`;
+      }
+      tip.innerHTML=html;
+      tip.style.display='block';
+      var tipW2=tip.offsetWidth||180;
+      tip.style.left=(e.clientX>window.innerWidth/2?(e.clientX-tipW2-12):(e.clientX+12))+'px';
+      tip.style.top=Math.max(5,e.clientY-tip.offsetHeight/2)+'px';
+      redrawWithCrosshair(canvas,type,idx);
+    }else if(type==='payoff'){
+      const {pts,minY,maxY,pad,cw,ch}=d;
+      const relX=(mx-pad.l)/cw;
+      if(relX<0||relX>1){tip.style.display='none';redrawWithCrosshair(canvas,type,-1);return}
+      const idx=Math.round(relX*(pts.length-1));
+      if(idx<0||idx>=pts.length){tip.style.display='none';return}
+      const pt=pts[idx];
+      let html=`<div style="color:#D9984A;font-weight:600;margin-bottom:2px">Price: $${pt.x.toFixed(2)}</div><span style="color:#5B7553">At Expiry</span>: <span style="color:${pt.y>=0?'#5B7553':'#C05A41'}">$${pt.y.toFixed(2)}</span>`;
+      if(pt.cv!==null&&pt.cv!==undefined){html+=`<br><span style="color:#8B5CF6">Current</span>: <span style="color:${pt.cv>=0?'#5B7553':'#C05A41'}">$${pt.cv.toFixed(2)}</span>`}
+      tip.innerHTML=html;
+      tip.style.display='block';
+      var tipW3=tip.offsetWidth||180;
+      tip.style.left=(e.clientX>window.innerWidth/2?(e.clientX-tipW3-12):(e.clientX+12))+'px';
+      tip.style.top=Math.max(5,e.clientY-tip.offsetHeight/2)+'px';
+      redrawWithCrosshair(canvas,type,idx);
+    }
+  });
+  canvas.addEventListener('mouseleave',function(){
+    getTooltip().style.display='none';
+    redrawWithCrosshair(canvas,type,-1);
+  });
+}
+function redrawWithCrosshair(canvas,type,idx){
+  const d=canvas._chartData;if(!d)return;
+  const ctx=canvas.getContext('2d');
+  if(type==='price'){
+    // Reset transform, restore base image, then draw crosshair at correct 2x scale
+    ctx.setTransform(1,0,0,1,0,0);
+    if(canvas._baseImg){ctx.putImageData(canvas._baseImg,0,0)}
+    if(idx<0)return;
+    const {prices,minP,maxP,pad,cw,ch,W,H}=d;
+    ctx.save();ctx.scale(2,2);
+    const x=pad.l+cw*idx/(prices.length-1);
+    const y=pad.t+ch*(1-(prices[idx]-minP)/(maxP-minP));
+    // Vertical dashed line
+    ctx.strokeStyle='rgba(217,152,74,0.7)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);ctx.stroke();ctx.setLineDash([]);
+    // Horizontal dashed line
+    ctx.strokeStyle='rgba(217,152,74,0.4)';ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.setLineDash([]);
+    // Dot
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#2D4A3E';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+    ctx.restore();
+  }
+}
+function drawPriceChartNoHover(data){
+  const c=document.getElementById('chart-price'),ctx=c.getContext('2d');
+  const W=Math.max(c.parentElement.clientWidth-40,300),H=280;
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const prices=data.map(d=>d.close),minP=Math.min(...prices)*0.95,maxP=Math.max(...prices)*1.05;
+  const pad={t:10,r:10,b:42,l:50},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  ctx.strokeStyle='#E5E3D8';ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='right';ctx.fillText('$'+(maxP-(maxP-minP)*i/4).toFixed(0),pad.l-5,y+3)}
+  ctx.textAlign='center';
+  for(let i=0;i<data.length;i+=6){const x=pad.l+cw*i/(data.length-1);ctx.fillStyle='#6B6A61';ctx.fillText(data[i].date,x,H-28)}
+  ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Date / 日期',pad.l+cw/2,H-12);
+  ctx.save();ctx.translate(12,pad.t+ch/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#6B6A61';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';ctx.fillText('Price ($) / 价格',0,0);ctx.restore();
+  ctx.beginPath();ctx.strokeStyle='#2D4A3E';ctx.lineWidth=2;
+  prices.forEach((p,i)=>{const x=pad.l+cw*i/(prices.length-1),y=pad.t+ch*(1-(p-minP)/(maxP-minP));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.stroke();
+  c._chartData={data,prices,minP,maxP,pad,cw,ch,W,H};
+  c._baseImg=ctx.getImageData(0,0,c.width,c.height);
+}
+
+// ==================== BOOT ====================
+window.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem('tcj_user');
+  if(saved){currentUser=JSON.parse(saved);showApp()}
+  // Seed default user
+  let users=JSON.parse(localStorage.getItem('tcj_users')||'[]');
+  if(!users.find(u=>u.email==='admin@example.com')){users.push({email:'admin@example.com',name:'Admin',pass:'admin123'});localStorage.setItem('tcj_users',JSON.stringify(users))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login-page').style.display!=='none')doAuth()});
+
+</script>
+</body>
+</html>
